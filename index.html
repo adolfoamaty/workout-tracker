@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>FITNESS TRACKER</title>
+  <title>Fitness Tracker | Training Log & Analytics</title>
   <style>
     :root {
       --bg: #F5F3EE;
@@ -304,6 +304,7 @@
       transition: background 0.14s ease, border-color 0.14s ease;
     }
     button:active { opacity: 0.85; }
+    button { touch-action: manipulation; }
     button.primary {
       background: var(--primary);
       color: var(--primary-ink);
@@ -689,6 +690,8 @@
       padding: 6px;
     }
     .gif-box img { width: 100%; height: 100%; object-fit: cover; }
+    .gif-credit { min-width: 0; font-size: 12px; line-height: 1.4; }
+    .gif-credit a { color: var(--primary); font-weight: 700; text-underline-offset: 2px; }
 
     /* Analytics & KPIs */
     .kpi-grid {
@@ -985,6 +988,35 @@
     .toast.show { opacity: 1; transform: translate(-50%, 0); }
     .hidden { display: none !important; }
 
+    /* Refinements: keyboard access, small screens, and safe-area spacing */
+    button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible {
+      outline: 2px solid var(--secondary);
+      outline-offset: 2px;
+    }
+    button, .day-btn, .nav-tab { -webkit-tap-highlight-color: transparent; }
+    .card { box-shadow: 0 1px 2px rgba(18, 21, 20, 0.025); }
+    .exercise-card { scroll-margin-top: 70px; }
+    .set-row, .set-headers { grid-template-columns: 26px 22px minmax(0, 1fr) minmax(0, 0.82fr) 78px 24px; }
+    .set-input, .set-effort { min-width: 0; }
+    .set-effort { padding-left: 3px; padding-right: 3px; }
+    .timer-dock { padding-bottom: max(10px, env(safe-area-inset-bottom)); }
+    @media (max-width: 390px) {
+      .wrap { padding-left: 9px; padding-right: 9px; }
+      .card { padding: 11px; }
+      .exercise-card { padding: 10px; }
+      .set-row, .set-headers {
+        grid-template-columns: 22px 18px minmax(0, 1fr) minmax(0, 0.82fr) 68px 20px;
+        gap: 3px;
+        padding-left: 3px;
+        padding-right: 3px;
+      }
+      .set-input { font-size: 13px; }
+      .set-effort { font-size: 10.5px; }
+      .brand-bar h1 { font-size: 14px; }
+      .sync-pill { font-size: 10px; padding-left: 7px; padding-right: 7px; }
+      .data-btn { padding-left: 8px; padding-right: 8px; }
+    }
+
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { scroll-behavior: auto !important; transition-duration: 0.01ms !important; }
     }
@@ -1064,7 +1096,7 @@
             <span class="muted" id="workoutCompletionText">0 of 0 exercises completed</span>
             <span class="mono" id="workoutCompletionPct">0%</span>
           </div>
-          <div class="progress-track">
+          <div class="progress-track" role="progressbar" aria-label="Workout set completion" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="workoutProgressTrack">
             <div class="progress-fill" id="workoutProgressFill" style="width:0%"></div>
           </div>
         </div>
@@ -1121,8 +1153,7 @@
                 <div class="body-label">FRONT</div>
                 <svg viewBox="0 0 120 240" width="100%" aria-label="Front muscle volume diagram">
                   <circle cx="60" cy="22" r="13" fill="#ECEAE4" stroke="#8F9691" />
-                  <ellipse id="m-SideDelt-l" class="muscle-fill" cx
-                  ="35" cy="54" rx="9" ry="13" />
+                  <ellipse id="m-SideDelt-l" class="muscle-fill" cx="35" cy="54" rx="9" ry="13" />
                   <ellipse id="m-SideDelt-r" class="muscle-fill" cx="85" cy="54" rx="9" ry="13" />
                   <rect id="m-Chest-l" class="muscle-fill" x="42" y="44" width="17" height="24" rx="5" />
                   <rect id="m-Chest-r" class="muscle-fill" x="61" y="44" width="17" height="24" rx="5" />
@@ -1280,8 +1311,69 @@
       const STORAGE_KEY = 'fitness_tracker_v6_state';
       const LEGACY_STORAGE_KEYS = ['fitness_tracker_v5_state', 'fitness_tracker_v4_state', 'fitness_tracker_v3_state'];
       const FITFOCUS_BASE = 'https://www.fitfocusai.com';
+      // Direct image URLs copied from the FitFocus "Copy embed code" sections.
+      // Keep the FitFocus guide attribution link beside every embedded GIF.
       const VERIFIED_FITFOCUS_GIFS = {
-        machine_chest_press: 'https://d3d2ynhodh9o1z.cloudfront.net/exercises/machine-inner-chest-press.gif'
+        machine_chest_press: 'https://d3d2ynhodh9o1z.cloudfront.net/exercises/machine-inner-chest-press.gif',
+        db_bench_press: 'https://d3d2ynhodh9o1z.cloudfront.net/exercises/dumbbell-bench-press.gif',
+        pull_up: 'https://d3d2ynhodh9o1z.cloudfront.net/exercises/pull-up.gif',
+        lat_pulldown: 'https://d3d2ynhodh9o1z.cloudfront.net/exercises/cable-lat-pulldown-full-range-of-motion.gif',
+        neutral_lat_pulldown: 'https://d3d2ynhodh9o1z.cloudfront.net/exercises/twin-handle-parallel-grip-lat-pulldown.gif',
+        lever_t_bar_row: 'https://d3d2ynhodh9o1z.cloudfront.net/exercises/lever-t-bar-row.gif',
+        incline_machine_press: 'https://d3d2ynhodh9o1z.cloudfront.net/exercises/lever-incline-chest-press.gif',
+        incline_db_press: 'https://d3d2ynhodh9o1z.cloudfront.net/exercises/incline-dumbbell-press.gif',
+        seated_cable_row: 'https://d3d2ynhodh9o1z.cloudfront.net/exercises/cable-seated-row.gif',
+        reverse_pec_deck: 'https://d3d2ynhodh9o1z.cloudfront.net/exercises/lever-seated-reverse-fly.gif',
+        cable_face_pull: 'https://d3d2ynhodh9o1z.cloudfront.net/exercises/cable-rear-delt-row-with-rope.gif',
+        db_rear_fly: 'https://d3d2ynhodh9o1z.cloudfront.net/exercises/dumbbell-reverse-fly.gif',
+        cable_lateral_raise: 'https://d3d2ynhodh9o1z.cloudfront.net/exercises/cable-lateral-raise.gif',
+        db_lateral_raise: 'https://d3d2ynhodh9o1z.cloudfront.net/exercises/dumbbell-lateral-raise.gif',
+        triceps_pushdown: 'https://d3d2ynhodh9o1z.cloudfront.net/exercises/cable-pushdown.gif',
+        overhead_cable_ext: 'https://d3d2ynhodh9o1z.cloudfront.net/exercises/cable-overhead-triceps-extension-rope-attachment.gif',
+        db_curl: 'https://d3d2ynhodh9o1z.cloudfront.net/exercises/dumbbell-seated-curl.gif',
+        hammer_curl: 'https://d3d2ynhodh9o1z.cloudfront.net/exercises/dumbbell-hammer-curl.gif',
+        hack_squat: 'https://d3d2ynhodh9o1z.cloudfront.net/exercises/sled-hack-squat.gif',
+        leg_press: 'https://d3d2ynhodh9o1z.cloudfront.net/exercises/sled-45-leg-press.gif',
+        rdl: 'https://d3d2ynhodh9o1z.cloudfront.net/exercises/barbell-romanian-deadlift.gif',
+        bulgarian_split_squat: 'https://d3d2ynhodh9o1z.cloudfront.net/exercises/dumbbell-single-leg-split-squat.gif',
+        hip_thrust: 'https://d3d2ynhodh9o1z.cloudfront.net/exercises/barbell-glute-bridge.gif',
+        seated_leg_curl: 'https://d3d2ynhodh9o1z.cloudfront.net/exercises/lever-seated-leg-curl.gif',
+        leg_extension: 'https://d3d2ynhodh9o1z.cloudfront.net/exercises/lever-leg-extension.gif',
+        standing_calf_raise: 'https://d3d2ynhodh9o1z.cloudfront.net/exercises/lever-standing-calf-raise.gif',
+        seated_calf_raise: 'https://d3d2ynhodh9o1z.cloudfront.net/exercises/lever-seated-calf-raise.gif',
+        hanging_knee_raise: 'https://d3d2ynhodh9o1z.cloudfront.net/exercises/assisted-hanging-knee-raise.gif',
+        cable_crunch: 'https://d3d2ynhodh9o1z.cloudfront.net/exercises/cable-kneeling-crunch.gif'
+      };
+      const FITFOCUS_GIF_PAGES = {
+        machine_chest_press: { page: 'https://www.fitfocusai.com/exercise/machine-inner-chest-press', title: 'Machine Inner Chest Press' },
+        db_bench_press: { page: 'https://www.fitfocusai.com/exercise/dumbbell-bench-press', title: 'Dumbbell Bench Press' },
+        pull_up: { page: 'https://www.fitfocusai.com/exercise/pull-up', title: 'Pull-Up' },
+        lat_pulldown: { page: 'https://www.fitfocusai.com/exercise/wide-grip-lat-pulldown', title: 'Wide-Grip Lat Pulldown' },
+        neutral_lat_pulldown: { page: 'https://www.fitfocusai.com/exercise/twin-handle-parallel-grip-lat-pulldown', title: 'Twin Handle Parallel Grip Lat Pulldown' },
+        lever_t_bar_row: { page: 'https://www.fitfocusai.com/exercise/lever-t-bar-row', title: 'Lever T Bar Row' },
+        incline_machine_press: { page: 'https://www.fitfocusai.com/exercise/lever-incline-chest-press', title: 'Lever Incline Chest Press' },
+        incline_db_press: { page: 'https://www.fitfocusai.com/exercise/incline-dumbbell-press', title: 'Incline Dumbbell Press' },
+        seated_cable_row: { page: 'https://www.fitfocusai.com/exercise/seated-cable-row', title: 'Seated Cable Row' },
+        reverse_pec_deck: { page: 'https://www.fitfocusai.com/exercise/lever-seated-reverse-fly', title: 'Lever Seated Reverse Fly' },
+        cable_face_pull: { page: 'https://www.fitfocusai.com/exercise/face-pull', title: 'Face Pull' },
+        db_rear_fly: { page: 'https://www.fitfocusai.com/exercise/dumbbell-reverse-fly', title: 'Dumbbell Reverse Fly' },
+        cable_lateral_raise: { page: 'https://www.fitfocusai.com/exercise/cable-lateral-raise', title: 'Cable Lateral Raise' },
+        db_lateral_raise: { page: 'https://www.fitfocusai.com/exercise/dumbbell-lateral-raise', title: 'Dumbbell Lateral Raise' },
+        triceps_pushdown: { page: 'https://www.fitfocusai.com/exercise/triceps-pushdown', title: 'Triceps Pushdown' },
+        overhead_cable_ext: { page: 'https://www.fitfocusai.com/exercise/overhead-triceps-extension', title: 'Overhead Triceps Extension' },
+        db_curl: { page: 'https://www.fitfocusai.com/exercise/dumbbell-seated-curl', title: 'Dumbbell Seated Curl' },
+        hammer_curl: { page: 'https://www.fitfocusai.com/exercise/hammer-curl', title: 'Hammer Curl' },
+        hack_squat: { page: 'https://www.fitfocusai.com/exercise/sled-hack-squat', title: 'Sled Hack Squat' },
+        leg_press: { page: 'https://www.fitfocusai.com/exercise/leg-press', title: 'Leg Press' },
+        rdl: { page: 'https://www.fitfocusai.com/exercise/romanian-deadlift', title: 'Romanian Deadlift' },
+        bulgarian_split_squat: { page: 'https://www.fitfocusai.com/exercise/dumbbell-single-leg-split-squat', title: 'Dumbbell Single Leg Split Squat' },
+        hip_thrust: { page: 'https://www.fitfocusai.com/exercise/barbell-hip-thrust', title: 'Barbell Hip Thrust' },
+        seated_leg_curl: { page: 'https://www.fitfocusai.com/exercise/lever-seated-leg-curl', title: 'Lever Seated Leg Curl' },
+        leg_extension: { page: 'https://www.fitfocusai.com/exercise/leg-extension', title: 'Leg Extension' },
+        standing_calf_raise: { page: 'https://www.fitfocusai.com/exercise/standing-calf-raise', title: 'Standing Calf Raise' },
+        seated_calf_raise: { page: 'https://www.fitfocusai.com/exercise/seated-calf-raise', title: 'Seated Calf Raise' },
+        hanging_knee_raise: { page: 'https://www.fitfocusai.com/exercise/assisted-hanging-knee-raise', title: 'Assisted Hanging Knee Raise' },
+        cable_crunch: { page: 'https://www.fitfocusai.com/exercise/cable-crunch', title: 'Cable Crunch' }
       };
 
       const WEEKLY_SCHEDULE = [
@@ -1328,7 +1420,7 @@
         horizontal_row: {
           label: 'Row', muscle: 'Back', weights: { Back: 1.0, RearDelt: 0.55, Biceps: 0.4 },
           variants: [
-            { id: 'chest_supported_row', name: 'Chest-Supported Row', slug: 'chest-supported-row', step: 5, repMin: 8, repMax: 12 },
+            { id: 'lever_t_bar_row', name: 'Lever T-Bar Row', slug: 'lever-t-bar-row', step: 5, repMin: 8, repMax: 12 },
             { id: 'seated_cable_row', name: 'Seated Cable Row', slug: 'seated-cable-row', step: 5, repMin: 8, repMax: 12 }
           ]
         },
@@ -1409,7 +1501,7 @@
           { slot: 'horizontal_press', variantId: 'machine_chest_press', sets: 3 },
           { slot: 'vertical_pull', variantId: 'pull_up', sets: 3 },
           { slot: 'incline_press', variantId: 'incline_db_press', sets: 3 },
-          { slot: 'horizontal_row', variantId: 'chest_supported_row', sets: 3 },
+          { slot: 'horizontal_row', variantId: 'lever_t_bar_row', sets: 3 },
           { slot: 'lateral_raise', variantId: 'cable_lateral_raise', sets: 3 },
           { slot: 'triceps_ext', variantId: 'triceps_pushdown', sets: 2 },
           { slot: 'biceps_curl', variantId: 'db_curl', sets: 2 }
@@ -1570,11 +1662,6 @@
               customGifUrls: { ...VERIFIED_FITFOCUS_GIFS },
               logs: dedupeLogs(Array.isArray(p.logs) ? p.logs : [])
             };
-            if (p.customGifUrls && typeof p.customGifUrls === 'object') {
-              Object.entries(p.customGifUrls).forEach(([vid, url]) => {
-                if (isValidHttpUrl(url)) merged.customGifUrls[vid] = url.trim();
-              });
-            }
             if (k !== STORAGE_KEY) {
               try { localStorage.setItem(STORAGE_KEY, JSON.stringify(merged)); } catch (_) {}
             }
@@ -1648,7 +1735,7 @@
         return Math.round(weight * (1 + reps / 30));
       }
       function getCompletedSets(sets) {
-        return (sets || []).filter(s => s && s.done === true && typeof s.reps === 'number' && Number.isFinite(s.reps) && s.reps > 0);
+        return (sets || []).filter(s => s && s.done === true && typeof s.reps === 'number' && Number.isFinite(s.reps) && s.reps >= 1 && s.reps <= 200);
       }
 
       function findLastVariantActivity(variantId, beforeDate) {
@@ -1890,6 +1977,7 @@
         text.textContent = `${doneExercises} of ${totalExercises} exercises completed`;
         pctEl.textContent = `${pct}%`;
         fill.style.width = `${pct}%`;
+        document.getElementById('workoutProgressTrack').setAttribute('aria-valuenow', String(pct));
       }
 
       function formatPreviousSummary(variantId, lastCompleted) {
@@ -1935,7 +2023,8 @@
           const lastCompleted = findLastCompletedVariantSession(slotObj.variantId, currentDate);
           const rx = computePrescription(meta, lastAny, prescribedSets);
           const gifUrl = state.customGifUrls[meta.id] || '';
-          const fitFocusUrl = `${FITFOCUS_BASE}/exercise/${meta.slug}`;
+          const gifInfo = FITFOCUS_GIF_PAGES[meta.id] || null;
+          const fitFocusUrl = gifInfo?.page || `${FITFOCUS_BASE}/workouts`;
 
           const completedCount = (slotObj.sets || []).filter(s => s.done).length;
           const totalCount = (slotObj.sets || []).length;
@@ -1970,15 +2059,13 @@
             <div class="gif-drawer">
               <div class="gif-box">
                 ${gifUrl
-                  ? `<img src="${escapeHtml(gifUrl)}" alt="${escapeHtml(meta.name)}" loading="lazy" onerror="this.parentElement.textContent='GIF could not load'" />`
-                  : `<div>No GIF saved<br/><a href="${fitFocusUrl}" target="_blank" rel="noopener noreferrer">Open FitFocus</a></div>`}
+                  ? `<img src="${escapeHtml(gifUrl)}" alt="${escapeHtml(meta.name)} exercise demonstration" loading="lazy" onerror="this.parentElement.textContent='FitFocus GIF could not load'" />`
+                  : `<div>No verified FitFocus GIF is available for this exact exercise yet.</div>`}
               </div>
-              <div>
-                <div class="muted" style="margin-bottom:5px;">Direct HTTPS GIF URL for <strong>${escapeHtml(meta.name)}</strong>:</div>
-                <div style="display:flex;gap:6px;flex-wrap:wrap;">
-                  <input type="text" data-action="set-gif" data-variant="${meta.id}" placeholder="https://.../exercise.gif" value="${escapeHtml(gifUrl)}" style="flex:1;min-width:150px;min-height:36px;font-size:12.5px;" />
-                  <a class="tag-pill" style="display:inline-flex;align-items:center;text-decoration:none;color:var(--primary);" href="${fitFocusUrl}" target="_blank" rel="noopener noreferrer">FitFocus</a>
-                </div>
+              <div class="gif-credit">
+                ${gifUrl && gifInfo
+                  ? `<div class="muted">Exercise demonstration from FitFocus.</div><div style="margin-top:5px;font-size:12px;"><a href="${fitFocusUrl}" target="_blank" rel="noopener noreferrer">${escapeHtml(gifInfo.title)} GIF</a> via <a href="${FITFOCUS_BASE}" target="_blank" rel="noopener noreferrer">FitFocus</a></div>`
+                  : `<div class="muted">FitFocus exercise library</div><div style="margin-top:5px;font-size:12px;"><a href="${fitFocusUrl}" target="_blank" rel="noopener noreferrer">Browse FitFocus exercises</a></div>`}
               </div>
             </div>
           ` : '';
@@ -2410,7 +2497,20 @@
 
         if (action === 'toggle-done') {
           const row = target.closest('[data-set]'), idx = Number(row.dataset.set), checked = target.checked;
-          activeSlots[sIdx].sets[idx].done = checked;
+          const setObj = activeSlots[sIdx].sets[idx];
+          const meta = getVariantMeta(activeSlots[sIdx].slot, activeSlots[sIdx].variantId);
+          if (checked) {
+            const reps = sanitizeNum(setObj.reps, { min: 1, max: 200, integer: true });
+            const effective = getEffectiveSetLoad(meta.id, setObj, state.profile.bodyweightLb);
+            if (reps === null || !effective.valid) {
+              target.checked = false;
+              showToast(meta.usesBodyweight
+                ? 'Enter valid reps and check bodyweight/assistance before completing the set.'
+                : 'Enter a valid weight and reps before completing the set.', true);
+              return;
+            }
+          }
+          setObj.done = checked;
           row.classList.toggle('done', checked);
           syncDraftToLogs(false);
           renderWorkout();
@@ -2445,16 +2545,6 @@
           renderWorkout();
           return;
         }
-        if (action === 'set-gif') {
-          const variantId = target.dataset.variant, val = (target.value || '').trim();
-          if (!val) { delete state.customGifUrls[variantId]; persistState('GIF cleared'); renderWorkout(); return; }
-          if (!isValidHttpUrl(val)) { showToast('Invalid GIF URL (must start with http:// or https://)', true); target.value = state.customGifUrls[variantId] || ''; return; }
-          state.customGifUrls[variantId] = val;
-          if (persistState('GIF saved')) showToast('GIF URL saved');
-          renderWorkout();
-          return;
-        }
-
         const field = target.dataset.field;
         if (field) {
           const row = target.closest('[data-set]'), setObj = activeSlots[sIdx].sets[Number(row.dataset.set)];
@@ -2618,7 +2708,7 @@
         state.logs.forEach(l => {
           const bw = l.bodyweightLb ?? state.profile.bodyweightLb;
           const slots = l.workout?.slots || [];
-          if (!slots.length && (l.cardio?.type || l.sauna?.completed !== null)) {
+          if (!slots.length && (l.cardio?.type || (typeof l.sauna?.completed === 'boolean'))) {
             lines.push([l.date, l.workout?.routine || '', '', '', '', '', '', '', '', '', '', '', l.cardio?.type ?? '', l.cardio?.durationMin ?? '', l.cardio?.notes ?? '', l.sauna?.completed ?? '', l.sauna?.durationMin ?? ''].map(csvEscape).join(','));
             return;
           }
@@ -2690,7 +2780,7 @@
         }
         const cleanGifs = {};
         if (parsed.customGifUrls && typeof parsed.customGifUrls === 'object') {
-          Object.entries(parsed.customGifUrls).forEach(([k, v]) => { if (isValidHttpUrl(v)) cleanGifs[k] = v.trim(); });
+          Object.entries(parsed.customGifUrls).forEach(([k, v]) => { if (getVariantMeta(null, k) && isValidHttpUrl(v)) cleanGifs[k] = v.trim(); });
         }
         return { ok: true, logs: cleanLogs, profile: cleanProfile, customGifUrls: cleanGifs };
       }
@@ -2705,7 +2795,7 @@
           state = {
             ...state,
             profile: { ...state.profile, ...validated.profile },
-            customGifUrls: { ...state.customGifUrls, ...validated.customGifUrls },
+            customGifUrls: { ...VERIFIED_FITFOCUS_GIFS },
             logs: dedupeLogs([...state.logs, ...validated.logs])
           };
           if (persistState('Imported')) {
