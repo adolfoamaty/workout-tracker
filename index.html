@@ -42,12 +42,12 @@
       -webkit-text-size-adjust: 100%;
       overflow-x: clip;
     }
-    body { padding-bottom: 36px; transition: padding-bottom 0.2s ease; }
-    body.timer-active { padding-bottom: 120px; }
+    body { padding-bottom: calc(88px + env(safe-area-inset-bottom)); transition: padding-bottom 0.2s ease; }
+    body.timer-active { padding-bottom: calc(150px + env(safe-area-inset-bottom)); }
 
     .wrap { max-width: 960px; margin: 0 auto; padding: 0 12px; }
 
-    /* Top Header (scrolls naturally so content keeps full viewport height) */
+    /* Top Header */
     .top-header {
       background: var(--bg);
       padding: 10px 0 8px;
@@ -251,44 +251,73 @@
     .day-btn.active .d-plan { color: var(--primary-ink); }
     .day-btn.active .d-dot { background: var(--secondary); }
 
-    /* Compact Sticky Navigation Bar */
+    /* iOS-inspired persistent bottom navigation */
     .sticky-nav {
-      position: sticky;
-      top: 0;
-      z-index: 30;
-      background: rgba(245, 243, 238, 0.94);
-      backdrop-filter: blur(12px);
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      top: auto;
+      z-index: 100;
+      padding: 7px 0 calc(7px + env(safe-area-inset-bottom));
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(18px);
       border-top: 1px solid var(--line);
-      border-bottom: 1px solid var(--line);
-      padding: 7px 0;
+      box-shadow: 0 -8px 28px rgba(20, 46, 44, 0.07);
     }
     .nav-segmented {
       display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 4px;
-      background: var(--surface-2);
-      padding: 3px;
-      border-radius: 12px;
-      border: 1px solid var(--line);
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 2px;
+      background: transparent;
+      padding: 0;
+      border: 0;
     }
     .nav-tab {
       border: 0;
       background: transparent;
       color: var(--muted);
-      font-size: 12.5px;
-      font-weight: 700;
-      padding: 7px 4px;
-      min-height: 34px;
-      border-radius: 9px;
-      cursor: pointer;
+      font-size: 10px;
+      font-weight: 750;
+      padding: 5px 1px;
+      min-height: 50px;
+      border-radius: 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
       white-space: nowrap;
       overflow: hidden;
-      text-overflow: ellipsis;
-      transition: background 0.15s ease, color 0.15s ease;
     }
-    .nav-tab.active {
-      background: var(--primary);
-      color: var(--primary-ink);
+    .nav-tab .nav-icon { font-size: 18px; line-height: 1; }
+    .nav-tab.active { color: var(--primary); background: var(--primary-soft); }
+
+    .dashboard-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    .dash-card { background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 15px; min-width: 0; }
+    .dash-card.wide { grid-column: 1 / -1; }
+    .dash-label { color: var(--muted); font-size: 10px; font-weight: 800; letter-spacing: 0.09em; text-transform: uppercase; }
+    .dash-value { color: var(--primary); font-size: 27px; font-weight: 850; letter-spacing: -0.05em; margin-top: 4px; line-height: 1.15; }
+    .dash-sub { color: var(--muted); font-size: 11.5px; margin-top: 5px; }
+    .dash-action { width: 100%; text-align: left; margin-top: 10px; border-radius: 13px; padding: 12px; }
+    .streak-flame { font-size: 22px; margin-right: 5px; }
+    .placeholder-panel { text-align: center; padding: 34px 20px; }
+
+    @media (min-width: 760px) {
+      .sticky-nav {
+        max-width: 720px;
+        left: 50%;
+        right: auto;
+        transform: translateX(-50%);
+        border: 1px solid var(--line);
+        border-bottom: 0;
+        border-radius: 18px 18px 0 0;
+      }
+      .nav-tab { font-size: 11px; }
+    }
+    @media (max-width: 390px) {
+      .nav-tab { font-size: 9px; }
+      .nav-tab .nav-icon { font-size: 17px; }
     }
 
     /* Base Inputs & Buttons */
@@ -302,9 +331,9 @@
       font-weight: 650;
       cursor: pointer;
       transition: background 0.14s ease, border-color 0.14s ease;
+      touch-action: manipulation;
     }
     button:active { opacity: 0.85; }
-    button { touch-action: manipulation; }
     button.primary {
       background: var(--primary);
       color: var(--primary-ink);
@@ -343,6 +372,7 @@
       border-radius: var(--radius);
       padding: 14px;
       margin-bottom: 11px;
+      box-shadow: 0 1px 2px rgba(18, 21, 20, 0.025);
     }
     .card-head {
       display: flex;
@@ -361,6 +391,46 @@
     }
     .muted { color: var(--muted); font-size: 12.5px; }
     .mono { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+
+    /* Section Dividers for Analytics View */
+    .section-banner {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin: 2px 0 10px;
+      padding: 2px 2px 8px;
+      border-bottom: 1px solid var(--line);
+    }
+    .section-banner.reports-divider {
+      margin-top: 22px;
+      padding-top: 14px;
+      border-top: 2px solid var(--line);
+    }
+    .section-banner h2 {
+      margin: 2px 0 0;
+      font-size: 18px;
+      font-weight: 850;
+      letter-spacing: -0.02em;
+      color: var(--primary);
+    }
+    .section-jump-pills {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .jump-pill {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      color: var(--primary);
+      text-decoration: none;
+    }
+    .jump-pill:hover { background: var(--primary-soft); border-color: #C7D9D0; }
 
     /* Session Overview Card */
     .session-top {
@@ -435,7 +505,7 @@
     }
 
     /* Exercise Cards */
-    .exercise-card { padding: 13px; }
+    .exercise-card { padding: 13px; scroll-margin-top: 70px; }
     .exercise-card.slot-complete { border-color: #B9D0C5; }
     .ex-header {
       display: flex;
@@ -503,12 +573,8 @@
       grid-template-columns: minmax(0, 1fr) auto auto auto;
     }
     @media (max-width: 520px) {
-      .swap-bar.has-assist {
-        grid-template-columns: minmax(0, 1fr) auto auto;
-      }
-      .swap-bar.has-assist .assist-wrap {
-        grid-column: 1 / -1;
-      }
+      .swap-bar.has-assist { grid-template-columns: minmax(0, 1fr) auto auto; }
+      .swap-bar.has-assist .assist-wrap { grid-column: 1 / -1; }
     }
     .swap-bar select {
       min-height: 36px;
@@ -580,7 +646,7 @@
     /* Compact Set Logging Grid */
     .set-headers {
       display: grid;
-      grid-template-columns: 30px 24px minmax(0, 1.05fr) minmax(0, 0.85fr) 88px 26px;
+      grid-template-columns: 26px 22px minmax(0, 1fr) minmax(0, 0.82fr) 78px 24px;
       gap: 5px;
       padding: 0 6px 4px;
       font-size: 10px;
@@ -593,7 +659,7 @@
     .set-headers span:nth-child(2) { text-align: left; }
     .set-row {
       display: grid;
-      grid-template-columns: 30px 24px minmax(0, 1.05fr) minmax(0, 0.85fr) 88px 26px;
+      grid-template-columns: 26px 22px minmax(0, 1fr) minmax(0, 0.82fr) 78px 24px;
       gap: 5px;
       align-items: center;
       padding: 5px 6px;
@@ -604,10 +670,7 @@
       transition: background 0.14s ease, border-color 0.14s ease;
     }
     .set-row:last-child { margin-bottom: 0; }
-    .set-row.done {
-      background: var(--primary-soft);
-      border-color: #BDD3C8;
-    }
+    .set-row.done { background: var(--primary-soft); border-color: #BDD3C8; }
     .set-check {
       width: 22px;
       height: 22px;
@@ -616,15 +679,11 @@
       margin: 0 auto;
       display: block;
     }
-    .set-num {
-      font-family: var(--mono);
-      font-size: 11.5px;
-      font-weight: 700;
-      color: var(--muted);
-    }
+    .set-num { font-family: var(--mono); font-size: 11.5px; font-weight: 700; color: var(--muted); }
     .set-row.done .set-num { color: var(--primary); }
     .set-input {
       width: 100%;
+      min-width: 0;
       min-height: 38px;
       padding: 4px 5px;
       text-align: center;
@@ -637,8 +696,9 @@
     }
     .set-effort {
       width: 100%;
+      min-width: 0;
       min-height: 38px;
-      padding: 4px 5px;
+      padding: 4px 3px;
       font-size: 12px;
       font-weight: 600;
       background: var(--surface);
@@ -690,7 +750,6 @@
       text-align: center;
       padding: 8px;
     }
-    /* Show the complete exercise GIF without cropping or distorting it. */
     .gif-box img {
       display: block;
       max-width: 100%;
@@ -705,19 +764,19 @@
     /* Analytics & KPIs */
     .kpi-grid {
       display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
+      grid-template-columns: repeat(4, minmax(0, 1fr));
       gap: 8px;
       margin-bottom: 11px;
     }
-    @media (max-width: 520px) {
+    @media (max-width: 680px) {
       .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-      .kpi-grid .kpi:last-child { grid-column: 1 / -1; }
     }
     .kpi {
       background: var(--surface);
       border: 1px solid var(--line);
       border-radius: 14px;
       padding: 11px 12px;
+      min-width: 0;
     }
     .kpi .v {
       font-size: 19px;
@@ -742,6 +801,7 @@
       border: 1px solid var(--line);
       border-radius: 11px;
       padding: 9px 10px;
+      min-width: 0;
     }
     .stat-tile .k {
       font-size: 9.5px;
@@ -762,6 +822,8 @@
       color: var(--muted);
       margin-top: 1px;
     }
+    .delta-pos { color: var(--primary); font-weight: 700; }
+    .delta-neg { color: var(--warn); font-weight: 700; }
 
     .trend-badge {
       display: inline-flex;
@@ -778,7 +840,17 @@
     .trend-badge.down { background: var(--warn-bg); color: var(--warn); border-color: var(--warn-line); }
     .trend-badge.flat { background: var(--surface-2); color: var(--muted); border-color: var(--line); }
 
-    .e1rm-chart-wrap {
+    .data-notice {
+      background: var(--warn-bg);
+      color: var(--warn);
+      border: 1px solid var(--warn-line);
+      border-radius: 10px;
+      padding: 9px 11px;
+      font-size: 12px;
+      margin-bottom: 10px;
+    }
+
+    .e1rm-chart-wrap, .weekly-trend-wrap {
       background: var(--bg);
       border: 1px solid var(--line);
       border-radius: 12px;
@@ -786,6 +858,7 @@
       margin-bottom: 10px;
     }
     .e1rm-svg { width: 100%; height: 205px; display: block; }
+    .weekly-svg { width: 100%; height: 185px; display: block; }
     .chart-point-btn { cursor: pointer; }
     .chart-inspect {
       font-size: 12px;
@@ -825,6 +898,20 @@
     .progress-point-meta strong { font-family: var(--mono); color: var(--primary); white-space: nowrap; }
     .progress-set-label { font-size: 11px; margin-top: 3px; word-break: break-word; }
 
+    .pr-chip {
+      display: inline-block;
+      padding: 1px 6px;
+      border-radius: 5px;
+      font-family: var(--mono);
+      font-size: 9.5px;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      background: var(--primary);
+      color: var(--primary-ink);
+      margin-left: 5px;
+      vertical-align: middle;
+    }
+
     /* Volume & Muscle Diagrams */
     .vol-layout { display: grid; grid-template-columns: 248px minmax(0, 1fr); gap: 14px; align-items: start; }
     @media (max-width: 740px) { .vol-layout { grid-template-columns: minmax(0, 1fr); } }
@@ -860,7 +947,7 @@
       color: var(--muted);
     }
     .vol-legend span { display: inline-flex; align-items: center; gap: 4px; }
-    .swatch { width: 9px; height: 9px; border-radius: 3px; display: inline-block; border: 1px solid rgba(18,21,20,0.15); }
+    .swatch { width: 9px; height: 9px; border-radius: 3px; display: inline-block; border: 1px solid rgba(18, 21, 20, 0.15); }
 
     .vol-row { margin-bottom: 9px; }
     .vol-row:last-child { margin-bottom: 0; }
@@ -870,6 +957,7 @@
       align-items: baseline;
       gap: 8px;
       font-size: 12.5px;
+      flex-wrap: wrap;
     }
     .bar-track { height: 7px; background: var(--surface-2); border-radius: 999px; overflow: hidden; margin-top: 4px; }
     .bar-fill { height: 100%; background: var(--secondary); border-radius: 999px; transition: width 0.2s ease; }
@@ -889,9 +977,32 @@
     .status-badge.warn { background: var(--warn-bg); color: var(--warn); }
     .status-badge.neutral { background: var(--surface-2); color: var(--muted); }
 
+    .rank-badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-family: var(--mono);
+      font-size: 10.5px;
+      font-weight: 700;
+      background: var(--primary-soft);
+      color: var(--primary);
+      white-space: nowrap;
+    }
+    .focus-badge {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 10px;
+      font-weight: 700;
+      background: var(--warn-bg);
+      color: var(--warn);
+      margin-left: 4px;
+      white-space: nowrap;
+    }
+
     /* Tables */
     .table-scroll { overflow-x: auto; max-width: 100%; -webkit-overflow-scrolling: touch; }
-    table { width: 100%; border-collapse: collapse; font-size: 12.5px; min-width: 520px; }
+    table { width: 100%; border-collapse: collapse; font-size: 12.5px; min-width: 540px; }
     th {
       font-size: 10px;
       letter-spacing: 0.08em;
@@ -904,20 +1015,21 @@
     }
     td { text-align: left; padding: 9px 7px; border-bottom: 1px solid var(--line); vertical-align: middle; }
     tbody tr:last-child td { border-bottom: 0; }
-    .date-link {
+    .date-link, .exercise-link {
       background: none;
       border: 0;
       padding: 0;
-      font-family: var(--mono);
       font-size: 12.5px;
       font-weight: 700;
       color: var(--primary);
       text-decoration: underline;
       text-underline-offset: 2px;
       cursor: pointer;
+      text-align: left;
     }
+    .date-link { font-family: var(--mono); }
 
-    /* Recovery Grid */
+    /* Recovery & Report Grids */
     .form-grid {
       display: grid;
       grid-template-columns: minmax(0, 1.3fr) 92px minmax(0, 1fr);
@@ -934,10 +1046,11 @@
       position: fixed;
       left: 10px;
       right: 10px;
-      bottom: calc(10px + env(safe-area-inset-bottom));
+      bottom: calc(76px + env(safe-area-inset-bottom));
       background: var(--primary);
       color: var(--primary-ink);
       padding: 10px 13px;
+      padding-bottom: max(10px, env(safe-area-inset-bottom));
       border-radius: 15px;
       z-index: 45;
       box-shadow: 0 10px 26px rgba(20, 46, 44, 0.28);
@@ -952,17 +1065,8 @@
       gap: 8px;
       flex-wrap: wrap;
     }
-    .timer-readout {
-      display: flex;
-      align-items: baseline;
-      gap: 8px;
-    }
-    .timer-controls {
-      display: flex;
-      gap: 5px;
-      align-items: center;
-      flex-wrap: wrap;
-    }
+    .timer-readout { display: flex; align-items: baseline; gap: 8px; }
+    .timer-controls { display: flex; gap: 5px; align-items: center; flex-wrap: wrap; }
     .timer-dock button, .timer-dock input {
       background: rgba(255, 255, 255, 0.14);
       color: #FFFFFF;
@@ -997,18 +1101,13 @@
     .toast.show { opacity: 1; transform: translate(-50%, 0); }
     .hidden { display: none !important; }
 
-    /* Refinements: keyboard access, small screens, and safe-area spacing */
+    /* Accessibility & Small-Screen Refinements */
     button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible {
       outline: 2px solid var(--secondary);
       outline-offset: 2px;
     }
     button, .day-btn, .nav-tab { -webkit-tap-highlight-color: transparent; }
-    .card { box-shadow: 0 1px 2px rgba(18, 21, 20, 0.025); }
-    .exercise-card { scroll-margin-top: 70px; }
-    .set-row, .set-headers { grid-template-columns: 26px 22px minmax(0, 1fr) minmax(0, 0.82fr) 78px 24px; }
-    .set-input, .set-effort { min-width: 0; }
-    .set-effort { padding-left: 3px; padding-right: 3px; }
-    .timer-dock { padding-bottom: max(10px, env(safe-area-inset-bottom)); }
+
     @media (max-width: 390px) {
       .wrap { padding-left: 9px; padding-right: 9px; }
       .card { padding: 11px; }
@@ -1074,13 +1173,15 @@
     </div>
   </header>
 
-  <nav class="sticky-nav" aria-label="App views">
+  <nav class="sticky-nav" aria-label="Main navigation">
     <div class="wrap">
       <div class="nav-segmented" id="navPills">
-        <button class="nav-tab active" data-view="workout" type="button">Workout</button>
-        <button class="nav-tab" data-view="volume" type="button">Analytics</button>
-        <button class="nav-tab" data-view="history" type="button">History</button>
-        <button class="nav-tab" data-view="recovery" type="button">Recovery</button>
+        <button class="nav-tab active" data-view="home" type="button"><span class="nav-icon">⌂</span>Home</button>
+        <button class="nav-tab" data-view="workout" type="button"><span class="nav-icon">◉</span>Training</button>
+        <button class="nav-tab" data-view="cardio" type="button"><span class="nav-icon">↗</span>Cardio</button>
+        <button class="nav-tab" data-view="recovery" type="button"><span class="nav-icon">♨</span>Recovery</button>
+        <button class="nav-tab" data-view="analytics" type="button"><span class="nav-icon">▤</span>Analytics</button>
+        <button class="nav-tab" data-view="nutrition" type="button"><span class="nav-icon">◒</span>Nutrition</button>
       </div>
     </div>
   </nav>
@@ -1088,8 +1189,57 @@
   <main class="wrap">
     <div id="gapBanner" class="card hidden" style="background:var(--warn-bg);color:var(--warn);border-color:var(--warn-line);padding:10px 13px;font-size:12.5px;"></div>
 
-    <!-- WORKOUT VIEW -->
-    <section id="view-workout">
+    <!-- HOME VIEW -->
+    <section id="view-home">
+      <div class="card" style="background:linear-gradient(135deg,#142E2C,#244B43);color:#fff;border:0;padding:19px;">
+        <div class="eyebrow" style="color:#B8CEC5;">YOUR TRAINING OVERVIEW</div>
+        <div style="font-size:23px;font-weight:850;letter-spacing:-0.04em;margin-top:4px;">Stay consistent.</div>
+        <div style="color:#D5E3DD;font-size:12px;margin-top:3px;" id="dashboardDateLabel">Your progress at a glance</div>
+        <button class="dash-action" data-go-view="workout" type="button" style="background:#fff;color:#142E2C;border:0;font-weight:800;">Open today's training →</button>
+      </div>
+
+      <div class="dashboard-grid" style="margin-top:10px;">
+        <div class="dash-card">
+          <div class="dash-label">Current streak</div>
+          <div class="dash-value"><span class="streak-flame">🔥</span><span id="streakCurrent">0</span> days</div>
+          <div class="dash-sub" id="streakBest">Best: 0 days</div>
+        </div>
+        <div class="dash-card">
+          <div class="dash-label">This week</div>
+          <div class="dash-value" id="dashActiveDays">0 / 7</div>
+          <div class="dash-sub">Active days logged</div>
+        </div>
+        <div class="dash-card">
+          <div class="dash-label">Strength sessions</div>
+          <div class="dash-value" id="dashLiftDays">0</div>
+          <div class="dash-sub">This calendar week</div>
+        </div>
+        <div class="dash-card">
+          <div class="dash-label">Cardio sessions</div>
+          <div class="dash-value" id="dashCardioDays">0</div>
+          <div class="dash-sub">Running + swimming</div>
+        </div>
+        <div class="dash-card wide">
+          <div class="dash-label">Today's plan</div>
+          <div style="font-size:17px;font-weight:800;margin-top:5px;color:var(--primary);" id="dashTodayPlan">—</div>
+          <div class="dash-sub" id="dashTodayDetail">Select Training to log your session.</div>
+          <button class="dash-action" data-go-view="workout" type="button">Go to training →</button>
+        </div>
+        <div class="dash-card">
+          <div class="dash-label">Sauna this week</div>
+          <div class="dash-value" id="dashSaunaMinutes">0 min</div>
+          <div class="dash-sub" id="dashSaunaSessions">0 sessions</div>
+        </div>
+        <div class="dash-card">
+          <div class="dash-label">Bodyweight</div>
+          <div class="dash-value" id="dashBodyweight">—</div>
+          <div class="dash-sub">Latest saved entry (lb)</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TRAINING VIEW -->
+    <section id="view-workout" class="hidden">
       <div class="card">
         <div class="session-top">
           <div>
@@ -1122,35 +1272,112 @@
       <div id="slotsContainer"></div>
     </section>
 
-    <!-- ANALYTICS & VOLUME VIEW -->
-    <section id="view-volume" class="hidden">
+    <!-- CARDIO VIEW -->
+    <section id="view-cardio" class="hidden">
+      <div class="card">
+        <div class="eyebrow">Endurance</div>
+        <strong style="font-size:17px;display:block;margin-top:2px;">Running & Swimming</strong>
+        <p class="muted" style="margin:5px 0 12px;">Log running and swimming separately from strength training and recovery. Two sessions can be recorded on one day.</p>
+        <div class="form-grid">
+          <select id="cardioType">
+            <option value="null">Cardio: Unlogged</option>
+            <option value="Zone 2 Run">Zone 2 Run</option>
+            <option value="Interval Run">Interval Run</option>
+            <option value="Active Swim">Active Swim</option>
+            <option value="None">None</option>
+          </select>
+          <input type="number" id="cardioMin" placeholder="Min" min="0" max="600" inputmode="numeric" />
+          <input type="text" id="cardioDist" placeholder="Distance / Pace" class="span-sm" />
+        </div>
+
+        <input type="text" id="cardioNotes" placeholder="HR zone / Form notes" style="width:100%;margin-top:8px;" />
+        <details style="margin-top:12px;">
+          <summary style="cursor:pointer;font-weight:700;font-size:13px;">Add a second cardio session (Saturday swim + run)</summary>
+          <div class="form-grid" style="margin-top:10px;">
+            <select id="cardio2Type" aria-label="Second cardio type">
+              <option value="null">Second session: Unlogged</option>
+              <option value="Zone 2 Run">Zone 2 Run</option>
+              <option value="Interval Run">Interval Run</option>
+              <option value="Active Swim">Active Swim</option>
+              <option value="None">None</option>
+            </select>
+            <input type="number" id="cardio2Min" placeholder="Min" min="0" max="600" inputmode="numeric" />
+            <input type="text" id="cardio2Dist" placeholder="Distance / Pace" class="span-sm" />
+          </div>
+          <input type="text" id="cardio2Notes" placeholder="HR zone / Form notes" style="width:100%;margin-top:8px;" />
+        </details>
+
+        <button class="primary" id="saveCardioBtn" type="button" style="width:100%;min-height:42px;margin-top:12px;">Save cardio</button>
+      </div>
+    </section>
+
+    <!-- RECOVERY VIEW -->
+    <section id="view-recovery" class="hidden">
+      <div class="card">
+        <div class="eyebrow">Recovery</div>
+        <strong style="font-size:17px;display:block;margin-top:2px;">Sauna</strong>
+        <p class="muted" style="margin:5px 0 12px;">Track sauna completion, duration, and optional notes.</p>
+        <div class="form-grid" style="margin-top:10px;">
+          <select id="saunaState">
+            <option value="null">Sauna: Unlogged</option>
+            <option value="true">Completed</option>
+            <option value="false">Not Completed</option>
+          </select>
+          <input type="number" id="saunaMin" placeholder="Min" min="0" max="120" inputmode="numeric" />
+          <button class="primary span-sm" id="saveRecoveryBtn" type="button" style="min-height:40px;">Save Recovery</button>
+        </div>
+        <input type="text" id="saunaNotes" placeholder="Sauna notes (optional: temperature, how you felt)" style="width:100%;margin-top:8px;" />
+      </div>
+    </section>
+
+    <!-- ANALYTICS VIEW (SECTION 1: DETAILED ANALYTICS FIRST, SECTION 2: REPORTS BELOW) -->
+    <section id="view-analytics" class="hidden">
+      <!-- SECTION 1: DETAILED ANALYTICS -->
+      <div class="section-banner" id="analyticsTop">
+        <div>
+          <div class="eyebrow">Section 1 · Full Strength & Volume Telemetry</div>
+          <h2>Detailed Analytics</h2>
+        </div>
+        <div class="section-jump-pills" aria-label="Quick section links">
+          <a class="jump-pill" href="#strengthProgressionCard">Progression</a>
+          <a class="jump-pill" href="#muscleVolumeCard">Muscle Map</a>
+          <a class="jump-pill" href="#weeklyTrendsCard">Trends</a>
+          <a class="jump-pill" href="#progressionTableCard">PRs & Overload</a>
+          <a class="jump-pill" href="#reportsSection">Reports ↓</a>
+        </div>
+      </div>
+
+      <!-- KPI Overview -->
       <div class="kpi-grid" id="kpiGrid"></div>
 
+      <!-- 1. Exercise Progression (Epley e1RM) -->
       <div class="card" id="strengthProgressionCard">
         <div class="card-head">
           <div>
             <div class="eyebrow">Strength Analytics</div>
             <strong style="font-size:15.5px;">Exercise Progression</strong>
-            <div class="muted" style="margin-top:2px;">Epley estimated 1RM (estimate, not a tested max). Completed working sets only.</div>
+            <div class="muted" style="margin-top:2px;">Epley estimated 1RM: Weight × (1 + Reps / 30). Completed working sets only—never mixed across exercises.</div>
           </div>
           <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
             <span class="trend-badge flat" id="progressTrendBadge">No Data</span>
-            <select id="progressVariantFilter" aria-label="Select exercise for strength progression" style="min-height:36px;padding:5px 9px;font-size:13px;max-width:220px;"></select>
+            <select id="progressVariantFilter" aria-label="Select exercise for strength progression" style="min-height:36px;padding:5px 9px;font-size:13px;max-width:230px;"></select>
           </div>
         </div>
 
         <div class="analytics-stats" id="progressStatsGrid"></div>
+        <div id="progressInsufficientNotice"></div>
         <div class="e1rm-chart-wrap" id="progressLineChartWrap"></div>
         <div class="eyebrow" style="margin:12px 0 7px;">Recent Completed Sessions</div>
         <div class="progress-history" id="progressChart"></div>
       </div>
 
-      <div class="card">
+      <!-- 2. Rolling 7-Day Muscle Volume & Anatomical Diagram -->
+      <div class="card" id="muscleVolumeCard">
         <div class="card-head">
           <div>
             <div class="eyebrow">Rolling 7-Day Volume</div>
-            <strong style="font-size:15.5px;">Muscle Volume & Diagram</strong>
-            <div class="muted" style="margin-top:2px;">Completed sets over the 7 days ending on the selected date. Direct = primary sets; Indirect = synergy credit.</div>
+            <strong style="font-size:15.5px;">Muscle Volume & Anatomical Diagram</strong>
+            <div class="muted" style="margin-top:2px;">Completed working sets over the 7 days ending on the selected date. Direct = primary sets; Indirect = synergy credit.</div>
           </div>
           <span class="mono muted" id="volumeWindowLabel"></span>
         </div>
@@ -1160,36 +1387,36 @@
             <div class="body-diagrams">
               <div>
                 <div class="body-label">FRONT</div>
-                <svg viewBox="0 0 120 240" width="100%" aria-label="Front muscle volume diagram">
+                <svg viewBox="0 0 120 240" width="100%" aria-label="Front anatomical muscle volume diagram">
                   <circle cx="60" cy="22" r="13" fill="#ECEAE4" stroke="#8F9691" />
-                  <ellipse id="m-SideDelt-l" class="muscle-fill" cx="35" cy="54" rx="9" ry="13" />
-                  <ellipse id="m-SideDelt-r" class="muscle-fill" cx="85" cy="54" rx="9" ry="13" />
-                  <rect id="m-Chest-l" class="muscle-fill" x="42" y="44" width="17" height="24" rx="5" />
-                  <rect id="m-Chest-r" class="muscle-fill" x="61" y="44" width="17" height="24" rx="5" />
-                  <rect id="m-Core" class="muscle-fill" x="48" y="70" width="24" height="44" rx="6" />
-                  <rect id="m-Biceps-l" class="muscle-fill" x="23" y="68" width="12" height="34" rx="5" />
-                  <rect id="m-Biceps-r" class="muscle-fill" x="85" y="68" width="12" height="34" rx="5" />
-                  <rect id="m-Quads-l" class="muscle-fill" x="38" y="118" width="19" height="58" rx="7" />
-                  <rect id="m-Quads-r" class="muscle-fill" x="63" y="118" width="19" height="58" rx="7" />
-                  <rect id="m-Calves-l" class="muscle-fill" x="41" y="182" width="14" height="44" rx="6" />
-                  <rect id="m-Calves-r" class="muscle-fill" x="65" y="182" width="14" height="44" rx="6" />
+                  <ellipse id="m-SideDelt-l" class="muscle-fill" cx="35" cy="54" rx="9" ry="13"><title>Side Delts</title></ellipse>
+                  <ellipse id="m-SideDelt-r" class="muscle-fill" cx="85" cy="54" rx="9" ry="13"><title>Side Delts</title></ellipse>
+                  <rect id="m-Chest-l" class="muscle-fill" x="42" y="44" width="17" height="24" rx="5"><title>Chest</title></rect>
+                  <rect id="m-Chest-r" class="muscle-fill" x="61" y="44" width="17" height="24" rx="5"><title>Chest</title></rect>
+                  <rect id="m-Core" class="muscle-fill" x="48" y="70" width="24" height="44" rx="6"><title>Core</title></rect>
+                  <rect id="m-Biceps-l" class="muscle-fill" x="23" y="68" width="12" height="34" rx="5"><title>Biceps</title></rect>
+                  <rect id="m-Biceps-r" class="muscle-fill" x="85" y="68" width="12" height="34" rx="5"><title>Biceps</title></rect>
+                  <rect id="m-Quads-l" class="muscle-fill" x="38" y="118" width="19" height="58" rx="7"><title>Quads</title></rect>
+                  <rect id="m-Quads-r" class="muscle-fill" x="63" y="118" width="19" height="58" rx="7"><title>Quads</title></rect>
+                  <rect id="m-Calves-l" class="muscle-fill" x="41" y="182" width="14" height="44" rx="6"><title>Calves</title></rect>
+                  <rect id="m-Calves-r" class="muscle-fill" x="65" y="182" width="14" height="44" rx="6"><title>Calves</title></rect>
                 </svg>
               </div>
               <div>
                 <div class="body-label">BACK</div>
-                <svg viewBox="0 0 120 240" width="100%" aria-label="Back muscle volume diagram">
+                <svg viewBox="0 0 120 240" width="100%" aria-label="Back anatomical muscle volume diagram">
                   <circle cx="60" cy="22" r="13" fill="#ECEAE4" stroke="#8F9691" />
-                  <ellipse id="m-RearDelt-l" class="muscle-fill" cx="35" cy="52" rx="9" ry="11" />
-                  <ellipse id="m-RearDelt-r" class="muscle-fill" cx="85" cy="52" rx="9" ry="11" />
-                  <polygon id="m-Back" class="muscle-fill" points="41,44 79,44 72,108 48,108" />
-                  <rect id="m-Triceps-l" class="muscle-fill" x="23" y="68" width="12" height="34" rx="5" />
-                  <rect id="m-Triceps-r" class="muscle-fill" x="85" y="68" width="12" height="34" rx="5" />
-                  <rect id="m-Glutes-l" class="muscle-fill" x="40" y="112" width="19" height="28" rx="6" />
-                  <rect id="m-Glutes-r" class="muscle-fill" x="61" y="112" width="19" height="28" rx="6" />
-                  <rect id="m-Hamstrings-l" class="muscle-fill" x="40" y="142" width="17" height="36" rx="6" />
-                  <rect id="m-Hamstrings-r" class="muscle-fill" x="63" y="142" width="17" height="36" rx="6" />
-                  <rect id="m-Calves-back-l" class="muscle-fill" x="41" y="182" width="14" height="44" rx="6" />
-                  <rect id="m-Calves-back-r" class="muscle-fill" x="65" y="182" width="14" height="44" rx="6" />
+                  <ellipse id="m-RearDelt-l" class="muscle-fill" cx="35" cy="52" rx="9" ry="11"><title>Rear Delts</title></ellipse>
+                  <ellipse id="m-RearDelt-r" class="muscle-fill" cx="85" cy="52" rx="9" ry="11"><title>Rear Delts</title></ellipse>
+                  <polygon id="m-Back" class="muscle-fill" points="41,44 79,44 72,108 48,108"><title>Back</title></polygon>
+                  <rect id="m-Triceps-l" class="muscle-fill" x="23" y="68" width="12" height="34" rx="5"><title>Triceps</title></rect>
+                  <rect id="m-Triceps-r" class="muscle-fill" x="85" y="68" width="12" height="34" rx="5"><title>Triceps</title></rect>
+                  <rect id="m-Glutes-l" class="muscle-fill" x="40" y="112" width="19" height="28" rx="6"><title>Glutes</title></rect>
+                  <rect id="m-Glutes-r" class="muscle-fill" x="61" y="112" width="19" height="28" rx="6"><title>Glutes</title></rect>
+                  <rect id="m-Hamstrings-l" class="muscle-fill" x="40" y="142" width="17" height="36" rx="6"><title>Hamstrings</title></rect>
+                  <rect id="m-Hamstrings-r" class="muscle-fill" x="63" y="142" width="17" height="36" rx="6"><title>Hamstrings</title></rect>
+                  <rect id="m-Calves-back-l" class="muscle-fill" x="41" y="182" width="14" height="44" rx="6"><title>Calves</title></rect>
+                  <rect id="m-Calves-back-r" class="muscle-fill" x="65" y="182" width="14" height="44" rx="6"><title>Calves</title></rect>
                 </svg>
               </div>
             </div>
@@ -1204,12 +1431,28 @@
         </div>
       </div>
 
-      <div class="card">
+      <!-- 3. Training Volume Trends & Weekly Comparison -->
+      <div class="card" id="weeklyTrendsCard">
         <div class="card-head">
           <div>
-            <div class="eyebrow">Exercise-Level Tracking</div>
-            <strong style="font-size:15.5px;">Exercise Progression Indicators</strong>
-            <div class="muted" style="margin-top:2px;">Each exercise is evaluated independently against its own history and rep target—never mixed across machines.</div>
+            <div class="eyebrow">Volume Trends & Consistency</div>
+            <strong style="font-size:15.5px;">Weekly Performance Comparison</strong>
+            <div class="muted" style="margin-top:2px;">Calendar week anchored to your selected date vs. previous week, plus 8-week completed-set and tonnage trends.</div>
+          </div>
+          <span class="mono muted" id="weeklyCompareWindow"></span>
+        </div>
+
+        <div class="analytics-stats" id="weeklyComparisonGrid"></div>
+        <div class="weekly-trend-wrap" id="weeklyTrendChartWrap"></div>
+      </div>
+
+      <!-- 4. Exercise-Level Performance, PRs & Progressive Overload -->
+      <div class="card" id="progressionTableCard">
+        <div class="card-head">
+          <div>
+            <div class="eyebrow">Exercise-Level Tracking & Personal Records</div>
+            <strong style="font-size:15.5px;">Progressive Overload & PR Tracker</strong>
+            <div class="muted" style="margin-top:2px;">Evaluated independently per exercise against its rep target and history. Tap any exercise to inspect its chart above.</div>
           </div>
           <span class="mono muted" id="rankMeta"></span>
         </div>
@@ -1221,25 +1464,52 @@
                 <th>Muscle</th>
                 <th>Sessions</th>
                 <th>Latest Top Set</th>
-                <th>Est. 1RM</th>
+                <th>Latest Est. 1RM</th>
+                <th>All-Time PR</th>
                 <th>Change</th>
-                <th>Status</th>
+                <th>Overload Status</th>
               </tr>
             </thead>
             <tbody id="progressionTableBody"></tbody>
           </table>
         </div>
       </div>
-    </section>
 
-    <!-- HISTORY VIEW -->
-    <section id="view-history" class="hidden">
-      <div class="card">
+      <!-- 5. Strength Rank & Technique Focus Breakdown -->
+      <div class="card" id="strengthRankCard">
+        <div class="card-head">
+          <div>
+            <div class="eyebrow">Muscle Balance & Relative Strength</div>
+            <strong style="font-size:15.5px;">Strength Rank & Technique Focus Breakdown</strong>
+            <div class="muted" style="margin-top:2px;">Peak estimated 1RM relative to bodyweight and age across completed working sets, paired with 7-day volume coverage.</div>
+          </div>
+          <span class="mono muted" id="rankProfileMeta"></span>
+        </div>
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>Muscle</th>
+                <th>Direct (7d)</th>
+                <th>Indirect (7d)</th>
+                <th>Target %</th>
+                <th>Peak Est. 1RM</th>
+                <th>BW Ratio</th>
+                <th>Rank & Focus</th>
+              </tr>
+            </thead>
+            <tbody id="rankTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- 6. Full Workout History Logbook -->
+      <div class="card" id="historyLogbookCard">
         <div class="card-head">
           <div>
             <div class="eyebrow">Logbook</div>
             <strong style="font-size:15.5px;">Workout History</strong>
-            <div class="muted" style="margin-top:2px;">Tap any date to open that session. Est. 1RM uses completed working sets only.</div>
+            <div class="muted" style="margin-top:2px;">Tap any date to open that session in Training. Est. 1RM uses completed working sets only.</div>
           </div>
           <select id="variantFilter" aria-label="Filter history by exercise" style="min-height:36px;padding:5px 9px;font-size:13px;max-width:220px;"></select>
         </div>
@@ -1260,38 +1530,43 @@
           </table>
         </div>
       </div>
+
+      <!-- SECTION 2: WEEKLY & MONTHLY REPORTS (ALWAYS BELOW DETAILED ANALYTICS) -->
+      <div class="section-banner reports-divider" id="reportsSection">
+        <div>
+          <div class="eyebrow">Section 2 · Exportable Training Reviews</div>
+          <h2>Weekly & Monthly Reports</h2>
+        </div>
+        <div class="section-jump-pills">
+          <a class="jump-pill" href="#analyticsTop">Back to Top ↑</a>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="eyebrow">Training Review Generator</div>
+        <strong style="font-size:15.5px;display:block;margin-top:2px;">Weekly & Monthly Reports</strong>
+        <p class="muted" style="margin:5px 0 10px;">Create a shareable report with lifting, cardio, sauna, bodyweight, consistency, and exercise-level performance data. Reports use your saved logs and do not change them.</p>
+        <div class="form-grid">
+          <select id="reportPeriod" aria-label="Report period">
+            <option value="week">Weekly report</option>
+            <option value="month">Monthly report</option>
+          </select>
+          <button class="primary" id="generateReportBtn" type="button">Generate</button>
+          <button id="downloadReportBtn" type="button" disabled>Download .md</button>
+        </div>
+        <button id="downloadReportJsonBtn" type="button" style="margin-top:8px;width:100%;" disabled>Download detailed data (.json)</button>
+        <pre id="reportPreview" class="muted" style="white-space:pre-wrap;overflow-wrap:anywhere;font:12px/1.55 var(--mono);background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:12px;margin:10px 0 0;min-height:80px;">Choose a period and generate a report. You can share the Markdown summary and JSON data with ChatGPT or Gemini.</pre>
+      </div>
     </section>
 
-    <!-- RECOVERY VIEW -->
-    <section id="view-recovery" class="hidden">
-      <div class="card">
-        <div class="eyebrow">Interference Control</div>
-        <strong style="font-size:15.5px;display:block;margin-top:2px;">Cardio & Sauna Telemetry</strong>
-        <div class="muted" style="margin-top:2px;">Separates unlogged entries from explicitly skipped sessions.</div>
-
-        <div class="form-grid">
-          <select id="cardioType">
-            <option value="null">Cardio: Unlogged</option>
-            <option value="Zone 2 Run">Zone 2 Run</option>
-            <option value="Interval Run">Interval Run</option>
-            <option value="Active Swim">Active Swim</option>
-            <option value="None">None</option>
-          </select>
-          <input type="number" id="cardioMin" placeholder="Min" min="0" max="600" inputmode="numeric" />
-          <input type="text" id="cardioDist" placeholder="Distance / Pace" class="span-sm" />
-        </div>
-
-        <input type="text" id="cardioNotes" placeholder="HR zone / Form notes" style="width:100%;margin-top:8px;" />
-
-        <div class="form-grid" style="margin-top:10px;">
-          <select id="saunaState">
-            <option value="null">Sauna: Unlogged</option>
-            <option value="true">Completed</option>
-            <option value="false">Not Completed</option>
-          </select>
-          <input type="number" id="saunaMin" placeholder="Min" min="0" max="120" inputmode="numeric" />
-          <button class="primary span-sm" id="saveRecoveryBtn" type="button" style="min-height:40px;">Save Recovery</button>
-        </div>
+    <!-- NUTRITION VIEW -->
+    <section id="view-nutrition" class="hidden">
+      <div class="card placeholder-panel">
+        <div style="font-size:34px;margin-bottom:10px;">🥗</div>
+        <div class="eyebrow">Coming later</div>
+        <strong style="font-size:19px;color:var(--primary);">Nutrition</strong>
+        <p class="muted" style="max-width:360px;margin:8px auto 0;">Your nutrition workspace will live here. Food logging, calories, macros, and nutrition analytics will be developed in a later version.</p>
+        <span class="tag-pill" style="display:inline-block;margin-top:14px;">Interface preview</span>
       </div>
     </section>
   </main>
@@ -1320,8 +1595,7 @@
       const STORAGE_KEY = 'fitness_tracker_v6_state';
       const LEGACY_STORAGE_KEYS = ['fitness_tracker_v5_state', 'fitness_tracker_v4_state', 'fitness_tracker_v3_state'];
       const FITFOCUS_BASE = 'https://www.fitfocusai.com';
-      // Direct image URLs copied from the FitFocus "Copy embed code" sections.
-      // Keep the FitFocus guide attribution link beside every embedded GIF.
+
       const VERIFIED_FITFOCUS_GIFS = {
         machine_chest_press: 'https://d3d2ynhodh9o1z.cloudfront.net/exercises/machine-inner-chest-press.gif',
         db_bench_press: 'https://d3d2ynhodh9o1z.cloudfront.net/exercises/dumbbell-bench-press.gif',
@@ -1553,6 +1827,38 @@
         SideDelt: 9, RearDelt: 9, Triceps: 6, Biceps: 6, Calves: 6, Core: 6
       };
 
+      const MUSCLE_LABELS = {
+        Chest: 'Chest',
+        Back: 'Back',
+        Quads: 'Quads',
+        Hamstrings: 'Hamstrings',
+        Glutes: 'Glutes',
+        SideDelt: 'Side Delts',
+        RearDelt: 'Rear Delts',
+        Triceps: 'Triceps',
+        Biceps: 'Biceps',
+        Calves: 'Calves',
+        Core: 'Core'
+      };
+
+      const RANK_BENCHMARKS = {
+        Chest: [0.7, 1.05, 1.4, 1.75],
+        Back: [0.75, 1.1, 1.45, 1.8],
+        Quads: [1.1, 1.6, 2.1, 2.6],
+        Hamstrings: [0.9, 1.35, 1.8, 2.25],
+        Glutes: [1.0, 1.5, 2.0, 2.5],
+        SideDelt: [0.18, 0.28, 0.38, 0.5],
+        RearDelt: [0.22, 0.34, 0.46, 0.6],
+        Triceps: [0.25, 0.4, 0.55, 0.7],
+        Biceps: [0.22, 0.35, 0.48, 0.62],
+        Calves: [0.7, 1.1, 1.5, 1.9],
+        Core: [0.5, 0.85, 1.2, 1.55]
+      };
+
+      function getMuscleLabel(key) {
+        return MUSCLE_LABELS[key] || key;
+      }
+
       function toLocalDateStr(d = new Date()) {
         return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
       }
@@ -1604,11 +1910,18 @@
         if (typeof n !== 'number' || !Number.isFinite(n)) return '—';
         return Number.isInteger(n) ? String(n) : String(Math.round(n * 10) / 10);
       }
+      function formatNumber(n) {
+        if (typeof n !== 'number' || !Number.isFinite(n)) return '0';
+        return Math.round(n).toLocaleString();
+      }
 
       function getVariantMeta(slotKey, variantId) {
-        // Legacy label for historical Cable Crunch logs after the Lower B substitution.
+        // Legacy labels for historical logs preserved across exercise substitutions.
         if (variantId === 'cable_crunch') {
           return { id: 'cable_crunch', name: 'Cable Crunch', slug: 'cable-crunch', step: 5, repMin: 10, repMax: 15, slotKey: 'core', muscle: 'Core' };
+        }
+        if (variantId === 'chest_supported_row') {
+          return { id: 'chest_supported_row', name: 'Chest-Supported Row', slug: 'chest-supported-row', step: 5, repMin: 8, repMax: 12, slotKey: 'horizontal_row', muscle: 'Back' };
         }
         if (slotKey && SWAP_CATALOG[slotKey]) {
           const found = SWAP_CATALOG[slotKey].variants.find(v => v.id === variantId) || SWAP_CATALOG[slotKey].variants[0];
@@ -1620,6 +1933,7 @@
         }
         return null;
       }
+
       function getAllVariants() {
         const seen = new Map();
         Object.entries(SWAP_CATALOG).forEach(([slotKey, cat]) => {
@@ -1627,8 +1941,18 @@
             if (!seen.has(v.id)) seen.set(v.id, { ...v, slotKey, muscle: cat.muscle });
           });
         });
+        // Also surface any legacy variants that exist in saved logs so historical data stays inspectable.
+        (state?.logs || []).forEach(log => {
+          (log.workout?.slots || []).forEach(slot => {
+            if (slot?.variantId && !seen.has(slot.variantId)) {
+              const legacy = getVariantMeta(slot.slot, slot.variantId);
+              if (legacy) seen.set(legacy.id, legacy);
+            }
+          });
+        });
         return [...seen.values()];
       }
+
       function getPrescribedSetCount(routineName, slotKey, variantId, fallbackLen = 3) {
         const tmpl = ROUTINE_TEMPLATES[routineName] || [];
         const match = tmpl.find(t => t.slot === slotKey && t.variantId === variantId) || tmpl.find(t => t.slot === slotKey);
@@ -1686,9 +2010,11 @@
 
       let state = loadState();
       let currentDate = toLocalDateStr();
+      let currentView = 'home';
       let activeSlots = [];
       let openGifSlots = new Set();
       let selectedChartSessionDate = null;
+      let selectedTrendWeekStart = null;
       let toastTimer = null;
 
       function updateSyncBadge(label, isError = false) {
@@ -1899,11 +2225,16 @@
             type: cardioTypeVal === 'null' ? null : cardioTypeVal,
             durationMin: sanitizeNum(document.getElementById('cardioMin').value, { min: 0, max: 600, integer: true }),
             distance: (document.getElementById('cardioDist').value || '').trim(),
-            notes: (document.getElementById('cardioNotes').value || '').trim()
+            notes: (document.getElementById('cardioNotes').value || '').trim(),
+            sessions: [
+              { type: cardioTypeVal === 'null' ? null : cardioTypeVal, durationMin: sanitizeNum(document.getElementById('cardioMin').value, { min: 0, max: 600, integer: true }), distance: (document.getElementById('cardioDist').value || '').trim(), notes: (document.getElementById('cardioNotes').value || '').trim() },
+              { type: document.getElementById('cardio2Type').value === 'null' ? null : document.getElementById('cardio2Type').value, durationMin: sanitizeNum(document.getElementById('cardio2Min').value, { min: 0, max: 600, integer: true }), distance: (document.getElementById('cardio2Dist').value || '').trim(), notes: (document.getElementById('cardio2Notes').value || '').trim() }
+            ].filter(x => x.type && x.type !== 'None')
           },
           sauna: {
             completed: saunaVal === 'null' ? null : saunaVal === 'true',
-            durationMin: sanitizeNum(document.getElementById('saunaMin').value, { min: 0, max: 120, integer: true })
+            durationMin: sanitizeNum(document.getElementById('saunaMin').value, { min: 0, max: 120, integer: true }),
+            notes: (document.getElementById('saunaNotes').value || '').trim()
           },
           nutrition: prev?.nutrition ?? null
         };
@@ -1918,6 +2249,7 @@
         updateWorkoutProgressHeader();
         renderVolumeAndAnalytics();
         renderHistory();
+        renderDashboard();
         if (showFeedback && ok) showToast(toastLabel);
         return ok;
       }
@@ -1931,7 +2263,7 @@
         const set = new Set();
         state.logs.forEach(l => {
           const hasLift = (l.workout?.slots || []).some(s => getCompletedSets(s.sets).length > 0);
-          const hasCardio = l.cardio && l.cardio.type && l.cardio.type !== 'None';
+          const hasCardio = l.cardio && ((Array.isArray(l.cardio.sessions) && l.cardio.sessions.some(x => x?.type && x.type !== 'None')) || (l.cardio.type && l.cardio.type !== 'None'));
           const hasSauna = l.sauna && l.sauna.completed === true;
           if (hasLift || hasCardio || hasSauna) set.add(l.date);
         });
@@ -2011,6 +2343,10 @@
 
       function renderGapBanner() {
         const banner = document.getElementById('gapBanner');
+        if (currentView !== 'workout') {
+          banner.classList.add('hidden');
+          return;
+        }
         const prev = [...state.logs]
           .filter(l => l.date < currentDate && (l.workout?.slots || []).some(s => getCompletedSets(s.sets).length > 0))
           .sort((a, b) => b.date.localeCompare(a.date))[0];
@@ -2024,7 +2360,7 @@
         const container = document.getElementById('slotsContainer');
         updateWorkoutProgressHeader();
         if (!activeSlots.length) {
-          container.innerHTML = '<div class="card muted">No lifting slots scheduled for this day. Log swim, run, or sauna in the Recovery tab.</div>';
+          container.innerHTML = '<div class="card muted">No lifting slots scheduled for this day. Log swim, run, or sauna in the Cardio or Recovery tabs.</div>';
           return;
         }
         const sched = scheduleForDate(currentDate);
@@ -2115,6 +2451,8 @@
         }).join('');
       }
 
+      /* ===================== ANALYTICS ENGINE ===================== */
+
       function getVariantSessionSeries(variantId) {
         const meta = getVariantMeta(null, variantId);
         const sessions = [];
@@ -2125,10 +2463,12 @@
             const completed = getCompletedSets(slot.sets);
             if (!completed.length) return;
             const scored = [];
+            let sessionTonnage = 0;
             completed.forEach(s => {
               const eff = getEffectiveSetLoad(variantId, s, bw);
               if (!eff.valid) return;
               const e1rm = calcE1RM(eff.load, s.reps);
+              sessionTonnage += eff.load * s.reps;
               if (e1rm > 0) {
                 scored.push({
                   load: eff.load, reps: s.reps, effort: s.effort || '2RIR', e1rm,
@@ -2139,8 +2479,18 @@
             });
             if (!scored.length) return;
             let best = scored[0];
-            for (let i = 1; i < scored.length; i++) { if (scored[i].e1rm > best.e1rm) best = scored[i]; }
-            sessions.push({ date: log.date, routine: log.workout.routine, best, e1rm: best.e1rm, allSetsText: scored.map(x => x.shortLabel).join(', ') });
+            for (let i = 1; i < scored.length; i++) {
+              if (scored[i].e1rm > best.e1rm) best = scored[i];
+            }
+            sessions.push({
+              date: log.date,
+              routine: log.workout.routine,
+              best,
+              e1rm: best.e1rm,
+              setCount: scored.length,
+              tonnage: Math.round(sessionTonnage),
+              allSetsText: scored.map(x => x.shortLabel).join(', ')
+            });
           });
         });
         return sessions;
@@ -2149,6 +2499,7 @@
       function renderStrengthAnalytics() {
         const filter = document.getElementById('progressVariantFilter');
         const statsGrid = document.getElementById('progressStatsGrid');
+        const noticeEl = document.getElementById('progressInsufficientNotice');
         const lineWrap = document.getElementById('progressLineChartWrap');
         const chart = document.getElementById('progressChart');
         const trendBadge = document.getElementById('progressTrendBadge');
@@ -2167,32 +2518,53 @@
         const sessions = getVariantSessionSeries(currentVal);
 
         if (!sessions.length) {
-          trendBadge.textContent = 'No Data';
+          trendBadge.textContent = 'Insufficient Data';
           trendBadge.className = 'trend-badge flat';
-          statsGrid.innerHTML = '';
+          statsGrid.innerHTML = `
+            <div class="stat-tile"><div class="k">Personal Best 1RM</div><div class="val">—</div><div class="sub">No completed sets</div></div>
+            <div class="stat-tile"><div class="k">Latest Top Set</div><div class="val">—</div><div class="sub">Check off working sets</div></div>
+            <div class="stat-tile"><div class="k">Change vs First</div><div class="val">—</div><div class="sub">Needs 2+ sessions</div></div>
+            <div class="stat-tile"><div class="k">Sessions</div><div class="val">0</div><div class="sub">Completed only</div></div>
+          `;
           const note = meta?.id === 'hanging_knee_raise'
             ? ' Bodyweight core sets without added weight are excluded from weighted e1RM estimates.'
             : (meta?.usesBodyweight ? ' Assisted pull-ups require valid bodyweight and assistance less than bodyweight.' : '');
-          lineWrap.innerHTML = `<div class="muted" style="padding:12px 6px;">No completed working sets with valid load and reps logged for <strong>${escapeHtml(meta?.name || currentVal)}</strong> yet.${note}</div>`;
-          chart.innerHTML = '';
+          noticeEl.innerHTML = `<div class="data-notice"><strong>Insufficient data for ${escapeHtml(meta?.name || currentVal)}:</strong> Log and check off completed working sets with valid weight and reps to generate Epley 1RM progression.${note}</div>`;
+          lineWrap.innerHTML = `<div class="muted" style="padding:16px 8px;text-align:center;">No completed working sets logged for <strong>${escapeHtml(meta?.name || currentVal)}</strong> yet.</div>`;
+          chart.innerHTML = '<div class="muted">Recent completed sessions will appear here once logged.</div>';
           return;
         }
 
-        const first = sessions[0], latest = sessions[sessions.length - 1];
-        const bestE1rm = Math.max(...sessions.map(s => s.e1rm));
+        const first = sessions[0];
+        const latest = sessions[sessions.length - 1];
+        const bestSession = sessions.reduce((acc, s) => (s.e1rm >= acc.e1rm ? s : acc), sessions[0]);
+        const bestE1rm = bestSession.e1rm;
         const delta = latest.e1rm - first.e1rm;
         const pctChange = first.e1rm > 0 ? Math.round((delta / first.e1rm) * 100) : 0;
 
-        if (sessions.length === 1) { trendBadge.textContent = 'Baseline'; trendBadge.className = 'trend-badge flat'; }
-        else if (delta >= 3) { trendBadge.textContent = `Increasing (+${delta} lb)`; trendBadge.className = 'trend-badge'; }
-        else if (delta <= -3) { trendBadge.textContent = `Decreasing (${delta} lb)`; trendBadge.className = 'trend-badge down'; }
-        else { trendBadge.textContent = `Stable (${delta >= 0 ? '+' : ''}${delta} lb)`; trendBadge.className = 'trend-badge flat'; }
+        if (sessions.length === 1) {
+          trendBadge.textContent = 'Baseline (1 Session)';
+          trendBadge.className = 'trend-badge flat';
+          noticeEl.innerHTML = `<div class="data-notice"><strong>Insufficient trend data:</strong> Only 1 completed session is logged for ${escapeHtml(meta?.name || currentVal)}. Log at least 2 completed sessions to chart progression trends.</div>`;
+        } else {
+          noticeEl.innerHTML = '';
+          if (delta >= 3) {
+            trendBadge.textContent = `Increasing (+${delta} lb)`;
+            trendBadge.className = 'trend-badge';
+          } else if (delta <= -3) {
+            trendBadge.textContent = `Decreasing (${delta} lb)`;
+            trendBadge.className = 'trend-badge down';
+          } else {
+            trendBadge.textContent = `Stable (${delta >= 0 ? '+' : ''}${delta} lb)`;
+            trendBadge.className = 'trend-badge flat';
+          }
+        }
 
         statsGrid.innerHTML = `
-          <div class="stat-tile"><div class="k">Best Est. 1RM</div><div class="val">${bestE1rm} lb</div><div class="sub">Epley estimate</div></div>
-          <div class="stat-tile"><div class="k">Latest Top Set</div><div class="val">${escapeHtml(latest.best.shortLabel)}</div><div class="sub">${latest.e1rm} lb est. 1RM</div></div>
-          <div class="stat-tile"><div class="k">Change vs First</div><div class="val">${delta >= 0 ? '+' : ''}${delta} lb</div><div class="sub">${sessions.length > 1 ? `${pctChange >= 0 ? '+' : ''}${pctChange}% since ${first.date}` : 'First session'}</div></div>
-          <div class="stat-tile"><div class="k">Sessions</div><div class="val">${sessions.length}</div><div class="sub">Completed only</div></div>
+          <div class="stat-tile"><div class="k">Personal Best 1RM</div><div class="val">${bestE1rm} lb</div><div class="sub">PR on ${bestSession.date}</div></div>
+          <div class="stat-tile"><div class="k">Latest Top Set</div><div class="val">${escapeHtml(latest.best.shortLabel)}</div><div class="sub">${latest.e1rm} lb est. 1RM${latest.e1rm === bestE1rm && sessions.length > 1 ? ' · PR' : ''}</div></div>
+          <div class="stat-tile"><div class="k">Change vs First</div><div class="val">${sessions.length > 1 ? `${delta >= 0 ? '+' : ''}${delta} lb` : 'Baseline'}</div><div class="sub">${sessions.length > 1 ? `${pctChange >= 0 ? '+' : ''}${pctChange}% since ${first.date}` : `First logged ${first.date}`}</div></div>
+          <div class="stat-tile"><div class="k">Sessions Logged</div><div class="val">${sessions.length}</div><div class="sub">Latest vol: ${formatNumber(latest.tonnage)} lb</div></div>
         `;
 
         const recent = sessions.slice(-12);
@@ -2204,7 +2576,9 @@
         const maxVal = Math.max(...recent.map(s => s.e1rm));
         const minVal = Math.min(...recent.map(s => s.e1rm));
         const padRange = Math.max(5, Math.round((maxVal - minVal) * 0.15));
-        const yMin = Math.max(0, minVal - padRange), yMax = maxVal + padRange, yMid = Math.round((yMin + yMax) / 2);
+        const yMin = Math.max(0, minVal - padRange);
+        const yMax = maxVal + padRange;
+        const yMid = Math.round((yMin + yMax) / 2);
         const span = Math.max(10, yMax - yMin);
         const w = 600, h = 188, padL = 44, padR = 20, padT = 18, padB = 30;
         const plotW = w - padL - padR, plotH = h - padT - padB;
@@ -2219,12 +2593,13 @@
         const polyline = coords.map(c => `${c.x.toFixed(1)},${c.y.toFixed(1)}`).join(' ');
         const pointsSvg = coords.map(c => {
           const isSel = c.s.date === inspected.date;
+          const isPr = c.s.e1rm === bestE1rm;
           const showX = (c.idx % labelStep === 0) || c.idx === recent.length - 1;
           const showVal = isSel || c.idx === 0 || c.idx === recent.length - 1 || recent.length <= 6;
           return `
             <g class="chart-point-btn" data-chart-date="${c.s.date}">
               <circle cx="${c.x.toFixed(1)}" cy="${c.y.toFixed(1)}" r="13" fill="transparent" />
-              <circle cx="${c.x.toFixed(1)}" cy="${c.y.toFixed(1)}" r="${isSel ? 5.5 : 4}" fill="${isSel ? '#142E2C' : '#83A99A'}" stroke="#FFFFFF" stroke-width="1.8" />
+              <circle cx="${c.x.toFixed(1)}" cy="${c.y.toFixed(1)}" r="${isSel ? 5.5 : (isPr ? 4.5 : 4)}" fill="${isSel ? '#142E2C' : '#83A99A'}" stroke="#FFFFFF" stroke-width="1.8" />
               ${showVal ? `<text x="${c.x.toFixed(1)}" y="${(c.y - 9).toFixed(1)}" text-anchor="middle" font-size="10.5" font-weight="${isSel ? '700' : '500'}" fill="#121514" font-family="ui-monospace,monospace">${c.s.e1rm}</text>` : ''}
               ${showX ? `<text x="${c.x.toFixed(1)}" y="${h - 9}" text-anchor="middle" font-size="10" fill="#5C6461" font-family="ui-monospace,monospace">${c.s.date.slice(5)}</text>` : ''}
             </g>
@@ -2244,7 +2619,7 @@
           </svg>
           <div class="chart-inspect">
             <span>Selected: <strong>${inspected.date}</strong> (${escapeHtml(inspected.routine)})</span>
-            <span>Top: <strong>${escapeHtml(inspected.best.fullLabel)}</strong> · Est. 1RM <strong>${inspected.e1rm} lb</strong></span>
+            <span>Top: <strong>${escapeHtml(inspected.best.fullLabel)}</strong> · Est. 1RM <strong>${inspected.e1rm} lb</strong> · Vol <strong>${formatNumber(inspected.tonnage)} lb</strong></span>
           </div>
         `;
 
@@ -2253,16 +2628,193 @@
           <div class="progress-point">
             <div class="progress-point-meta">
               <span class="mono">${s.date} · ${escapeHtml(s.routine)}</span>
-              <strong>${s.e1rm} lb est.</strong>
+              <strong>${s.e1rm} lb est.${s.e1rm === bestE1rm ? '<span class="pr-chip">PR</span>' : ''}</strong>
             </div>
-            <div class="progress-set-label muted mono">Top: ${escapeHtml(s.best.fullLabel)} (${escapeHtml(s.best.effort)}) · All: ${escapeHtml(s.allSetsText)}</div>
+            <div class="progress-set-label muted mono">Top: ${escapeHtml(s.best.fullLabel)} (${escapeHtml(s.best.effort)}) · All: ${escapeHtml(s.allSetsText)} · Vol: ${formatNumber(s.tonnage)} lb</div>
             <div class="bar-track"><div class="bar-fill ${s.e1rm === bestE1rm ? 'strong' : ''}" style="width:${Math.max(4, (s.e1rm / barMax) * 100)}%"></div></div>
           </div>
         `).join('');
       }
 
+      function computeWeekMetrics(weekStart) {
+        const weekEnd = shiftLocalDate(weekStart, 6);
+        const rows = state.logs.filter(l => l.date >= weekStart && l.date <= weekEnd);
+        let completedSets = 0;
+        let tonnage = 0;
+        let liftingDays = 0;
+        let cardioMinutes = 0;
+        let saunaSessions = 0;
+        let saunaMinutes = 0;
+        const activeDates = new Set();
+
+        rows.forEach(l => {
+          const bw = l.bodyweightLb ?? state.profile.bodyweightLb;
+          let liftedToday = false;
+          (l.workout?.slots || []).forEach(slot => {
+            const completed = getCompletedSets(slot.sets);
+            if (completed.length) liftedToday = true;
+            completed.forEach(st => {
+              completedSets++;
+              const eff = getEffectiveSetLoad(slot.variantId, st, bw);
+              if (eff.valid) tonnage += eff.load * st.reps;
+            });
+          });
+          if (liftedToday) { liftingDays++; activeDates.add(l.date); }
+
+          const c = l.cardio || {};
+          const sessions = Array.isArray(c.sessions) && c.sessions.length ? c.sessions : (c.type && c.type !== 'None' ? [c] : []);
+          sessions.forEach(cs => {
+            if (!cs?.type || cs.type === 'None') return;
+            cardioMinutes += Number(cs.durationMin) || 0;
+            activeDates.add(l.date);
+          });
+
+          if (l.sauna?.completed === true) {
+            saunaSessions++;
+            saunaMinutes += Number(l.sauna.durationMin) || 0;
+            activeDates.add(l.date);
+          }
+        });
+
+        return {
+          start: weekStart,
+          end: weekEnd,
+          completedSets,
+          tonnage: Math.round(tonnage),
+          liftingDays,
+          activeDays: activeDates.size,
+          cardioMinutes,
+          saunaSessions,
+          saunaMinutes
+        };
+      }
+
+      function renderWeeklyTrends() {
+        const curWeekStart = getWeekStartDate(currentDate);
+        const prevWeekStart = shiftLocalDate(curWeekStart, -7);
+        const cur = computeWeekMetrics(curWeekStart);
+        const prev = computeWeekMetrics(prevWeekStart);
+
+        const winEl = document.getElementById('weeklyCompareWindow');
+        if (winEl) winEl.textContent = `${cur.start} → ${cur.end}`;
+
+        const fmtDelta = (d, unit = '') => {
+          if (d === 0) return `0${unit} vs prev wk`;
+          const cls = d > 0 ? 'delta-pos' : 'delta-neg';
+          return `<span class="${cls}">${d > 0 ? '+' : ''}${formatNumber(d)}${unit}</span> vs prev wk`;
+        };
+
+        const setDelta = cur.completedSets - prev.completedSets;
+        const tonDelta = cur.tonnage - prev.tonnage;
+        const tonPct = prev.tonnage > 0 ? Math.round((tonDelta / prev.tonnage) * 100) : null;
+        const liftDelta = cur.liftingDays - prev.liftingDays;
+        const activeDelta = cur.activeDays - prev.activeDays;
+
+        const cmpGrid = document.getElementById('weeklyComparisonGrid');
+        if (cmpGrid) {
+          cmpGrid.innerHTML = `
+            <div class="stat-tile">
+              <div class="k">Completed Sets</div>
+              <div class="val">${cur.completedSets}</div>
+              <div class="sub">${fmtDelta(setDelta)} (prev ${prev.completedSets})</div>
+            </div>
+            <div class="stat-tile">
+              <div class="k">Volume Load (Tonnage)</div>
+              <div class="val">${formatNumber(cur.tonnage)} lb</div>
+              <div class="sub">${fmtDelta(tonDelta, ' lb')}${tonPct !== null ? ` (${tonPct >= 0 ? '+' : ''}${tonPct}%)` : ''}</div>
+            </div>
+            <div class="stat-tile">
+              <div class="k">Strength Sessions</div>
+              <div class="val">${cur.liftingDays} / 4</div>
+              <div class="sub">${fmtDelta(liftDelta)} · Prev ${prev.liftingDays}</div>
+            </div>
+            <div class="stat-tile">
+              <div class="k">Weekly Consistency</div>
+              <div class="val">${cur.activeDays} / 7 days</div>
+              <div class="sub">${fmtDelta(activeDelta)} · Cardio ${cur.cardioMinutes}m · Sauna ${cur.saunaSessions}×</div>
+            </div>
+          `;
+        }
+
+        const weeks = [];
+        for (let i = 7; i >= 0; i--) {
+          weeks.push(computeWeekMetrics(shiftLocalDate(curWeekStart, -7 * i)));
+        }
+
+        const wrap = document.getElementById('weeklyTrendChartWrap');
+        if (!wrap) return;
+
+        const maxSets = Math.max(...weeks.map(w => w.completedSets), 0);
+        if (maxSets === 0) {
+          wrap.innerHTML = '<div class="muted" style="padding:14px 6px;text-align:center;">No completed working sets logged across the last 8 weeks yet. Check off working sets in Training to populate weekly volume trends.</div>';
+          return;
+        }
+
+        if (!selectedTrendWeekStart || !weeks.some(w => w.start === selectedTrendWeekStart)) {
+          selectedTrendWeekStart = curWeekStart;
+        }
+        const inspected = weeks.find(w => w.start === selectedTrendWeekStart) || weeks[weeks.length - 1];
+
+        const svgW = 600, svgH = 175, padL = 36, padR = 14, padT = 22, padB = 30;
+        const plotW = svgW - padL - padR, plotH = svgH - padT - padB;
+        const yMax = Math.max(10, Math.ceil(maxSets / 10) * 10);
+        const yMid = Math.round(yMax / 2);
+        const slotW = plotW / weeks.length;
+        const barW = Math.min(40, slotW * 0.56);
+
+        const barsSvg = weeks.map((wk, idx) => {
+          const isSel = wk.start === inspected.start;
+          const isCur = wk.start === curWeekStart;
+          const bh = Math.max(wk.completedSets > 0 ? 4 : 0, (wk.completedSets / yMax) * plotH);
+          const x = padL + idx * slotW + (slotW - barW) / 2;
+          const cx = padL + idx * slotW + slotW / 2;
+          const y = svgH - padB - bh;
+          const fill = isSel ? '#142E2C' : (isCur ? '#587E71' : '#83A99A');
+          return `
+            <g class="chart-point-btn" data-trend-week="${wk.start}">
+              <rect x="${(padL + idx * slotW).toFixed(1)}" y="${padT}" width="${slotW.toFixed(1)}" height="${plotH + padB}" fill="transparent" />
+              <rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${barW.toFixed(1)}" height="${bh.toFixed(1)}" rx="5" fill="${fill}" />
+              <text x="${cx.toFixed(1)}" y="${Math.max(12, y - 5).toFixed(1)}" text-anchor="middle" font-size="10" font-weight="${isSel ? '700' : '500'}" fill="#121514" font-family="ui-monospace,monospace">${wk.completedSets}</text>
+              <text x="${cx.toFixed(1)}" y="${svgH - 10}" text-anchor="middle" font-size="9.5" font-weight="${isSel ? '700' : '400'}" fill="${isSel ? '#142E2C' : '#5C6461'}" font-family="ui-monospace,monospace">${wk.start.slice(5)}</text>
+            </g>
+          `;
+        }).join('');
+
+        wrap.innerHTML = `
+          <div style="display:flex;justify-content:space-between;align-items:center;padding:0 4px 4px;">
+            <span class="eyebrow">8-Week Completed Working Sets</span>
+            <span class="muted" style="font-size:11px;">Tap any week bar to inspect</span>
+          </div>
+          <svg class="weekly-svg" viewBox="0 0 ${svgW} ${svgH}" role="img" aria-label="8-week training volume bar chart">
+            <line x1="${padL}" y1="${padT}" x2="${svgW - padR}" y2="${padT}" stroke="#E2DDD3" stroke-dasharray="3,3" />
+            <line x1="${padL}" y1="${padT + plotH / 2}" x2="${svgW - padR}" y2="${padT + plotH / 2}" stroke="#E2DDD3" stroke-dasharray="3,3" />
+            <line x1="${padL}" y1="${svgH - padB}" x2="${svgW - padR}" y2="${svgH - padB}" stroke="#CFC9BD" />
+            <text x="${padL - 6}" y="${padT + 4}" text-anchor="end" font-size="10" fill="#5C6461" font-family="ui-monospace,monospace">${yMax}</text>
+            <text x="${padL - 6}" y="${padT + plotH / 2 + 4}" text-anchor="end" font-size="10" fill="#5C6461" font-family="ui-monospace,monospace">${yMid}</text>
+            <text x="${padL - 6}" y="${svgH - padB + 3}" text-anchor="end" font-size="10" fill="#5C6461" font-family="ui-monospace,monospace">0</text>
+            ${barsSvg}
+          </svg>
+          <div class="chart-inspect">
+            <span>Week: <strong>${inspected.start}</strong> to <strong>${inspected.end}</strong></span>
+            <span><strong>${inspected.completedSets}</strong> sets · <strong>${formatNumber(inspected.tonnage)} lb</strong> vol · <strong>${inspected.liftingDays}</strong> lifts · <strong>${inspected.cardioMinutes}m</strong> cardio · <strong>${inspected.saunaSessions}×</strong> sauna</span>
+          </div>
+        `;
+      }
+
       function fillColorForRatio(pct) {
         return pct <= 0 ? '#E2DDD3' : pct < 50 ? '#C2D6CD' : pct < 85 ? '#83A99A' : '#142E2C';
+      }
+
+      function computeRank(muscle, peakE1rm) {
+        const bw = Math.max(60, state.profile.bodyweightLb || 143);
+        const age = state.profile.age || 20;
+        const ageAdj = age > 40 ? 1 + Math.min(0.15, (age - 40) * 0.004) : 1;
+        const ratio = peakE1rm > 0 ? (peakE1rm / bw) * ageAdj : 0;
+        const tiers = RANK_BENCHMARKS[muscle] || [0.5, 0.9, 1.3, 1.7];
+        const labels = ['Bronze', 'Silver', 'Gold', 'Platinum', 'Diamond'];
+        let tierIdx = 0;
+        tiers.forEach((t, i) => { if (ratio >= t) tierIdx = i + 1; });
+        return { ratio: Number(ratio.toFixed(2)), rank: peakE1rm > 0 ? labels[tierIdx] : 'Unranked', tierIdx };
       }
 
       function renderVolumeAndAnalytics() {
@@ -2270,17 +2822,28 @@
         const muscles = Object.keys(TARGET_SETS_7D);
         const direct7d = Object.fromEntries(muscles.map(k => [k, 0]));
         const indirect7d = Object.fromEntries(muscles.map(k => [k, 0]));
+        const peakE1ByMuscle = Object.fromEntries(muscles.map(k => [k, 0]));
 
         state.logs.filter(l => l.workout?.slots?.length).forEach(l => {
-          if (l.date < cutoff || l.date > currentDate) return;
+          const inWindow = l.date >= cutoff && l.date <= currentDate;
+          const bw = l.bodyweightLb ?? state.profile.bodyweightLb;
           (l.workout.slots || []).forEach(s => {
             const cat = SWAP_CATALOG[s.slot];
             if (!cat) return;
             const completed = getCompletedSets(s.sets);
             if (!completed.length) return;
-            direct7d[cat.muscle] += completed.length;
-            Object.entries(cat.weights).forEach(([m, w]) => {
-              if (m !== cat.muscle && indirect7d[m] !== undefined) indirect7d[m] += completed.length * w;
+            if (inWindow) {
+              direct7d[cat.muscle] += completed.length;
+              Object.entries(cat.weights).forEach(([m, w]) => {
+                if (m !== cat.muscle && indirect7d[m] !== undefined) indirect7d[m] += completed.length * w;
+              });
+            }
+            completed.forEach(st => {
+              const eff = getEffectiveSetLoad(s.variantId, st, bw);
+              if (eff.valid) {
+                const e1 = calcE1RM(eff.load, st.reps);
+                if (e1 > peakE1ByMuscle[cat.muscle]) peakE1ByMuscle[cat.muscle] = e1;
+              }
             });
           });
         });
@@ -2290,7 +2853,16 @@
           const indir = Math.round(indirect7d[m] * 10) / 10;
           const total = Math.round((dir + indir) * 10) / 10;
           const target = TARGET_SETS_7D[m];
-          return { muscle: m, dir, indir, total, target, targetPct: Math.round((total / target) * 100) };
+          const targetPct = Math.round((total / target) * 100);
+          const { ratio, rank, tierIdx } = computeRank(m, peakE1ByMuscle[m]);
+          return {
+            muscle: m,
+            label: getMuscleLabel(m),
+            dir, indir, total, target, targetPct,
+            peakE1: peakE1ByMuscle[m],
+            ratio, rank, tierIdx,
+            needsFocus: targetPct < 65 || (peakE1ByMuscle[m] > 0 && tierIdx <= 1)
+          };
         });
 
         const totalDirect = Math.round(volRows.reduce((a, r) => a + r.dir, 0) * 10) / 10;
@@ -2301,22 +2873,43 @@
           const series = getVariantSessionSeries(v.id);
           if (!series.length) return;
           const latest = series[series.length - 1];
+          const bestSession = series.reduce((acc, s) => (s.e1rm >= acc.e1rm ? s : acc), series[0]);
           const delta = latest.e1rm - series[0].e1rm;
           const lastAny = findLastVariantActivity(v.id, '9999-12-31');
           const prescribed = lastAny ? getPrescribedSetCount(lastAny.routine, lastAny.slot.slot, v.id, lastAny.slot.sets.length) : 3;
-          trackedRows.push({ variant: v, sessions: series.length, latest, delta, rx: computePrescription(v, lastAny, prescribed) });
+          trackedRows.push({
+            variant: v,
+            sessions: series.length,
+            latest,
+            bestSession,
+            isLatestPr: latest.e1rm === bestSession.e1rm && series.length > 1,
+            delta,
+            rx: computePrescription(v, lastAny, prescribed)
+          });
         });
+
+        const readyToProgress = trackedRows.filter(r => r.rx.type === 'increase').length;
+        const curWeek = computeWeekMetrics(getWeekStartDate(currentDate));
+        const prevWeek = computeWeekMetrics(shiftLocalDate(getWeekStartDate(currentDate), -7));
+        const weekSetDiff = curWeek.completedSets - prevWeek.completedSets;
+        const streak = getActivityStreaks();
 
         document.getElementById('kpiGrid').innerHTML = `
           <div class="kpi"><div class="eyebrow">7-Day Direct Sets</div><div class="v">${totalDirect}</div><div class="muted">${onTargetCount}/${muscles.length} muscles ≥85% target</div></div>
-          <div class="kpi"><div class="eyebrow">Tracked Lifts</div><div class="v">${trackedRows.length}</div><div class="muted">Exercises with completed logs</div></div>
-          <div class="kpi"><div class="eyebrow">Profile</div><div class="v">${formatWeight(state.profile.bodyweightLb)} lb</div><div class="muted">Age ${state.profile.age} · Rest ${state.profile.defaultRestSec}s</div></div>
+          <div class="kpi"><div class="eyebrow">Weekly Volume</div><div class="v">${curWeek.completedSets} sets</div><div class="muted">${weekSetDiff >= 0 ? '+' : ''}${weekSetDiff} vs prev wk · ${formatNumber(curWeek.tonnage)} lb</div></div>
+          <div class="kpi"><div class="eyebrow">Tracked Lifts</div><div class="v">${trackedRows.length}</div><div class="muted">${readyToProgress} ready to progress</div></div>
+          <div class="kpi"><div class="eyebrow">Profile & Streak</div><div class="v">${formatWeight(state.profile.bodyweightLb)} lb</div><div class="muted">Age ${state.profile.age} · ${streak.current}d streak (best ${streak.best}d)</div></div>
         `;
+
         document.getElementById('volumeWindowLabel').textContent = `${cutoff} → ${currentDate}`;
 
         muscles.forEach(m => {
           const row = volRows.find(r => r.muscle === m);
-          document.querySelectorAll(`[id^="m-${m}"]`).forEach(el => { el.style.fill = fillColorForRatio(row.targetPct); });
+          document.querySelectorAll(`[id^="m-${m}"]`).forEach(el => {
+            el.style.fill = fillColorForRatio(row.targetPct);
+            const titleEl = el.querySelector('title');
+            if (titleEl) titleEl.textContent = `${row.label}: ${row.total}/${row.target} sets (${row.targetPct}%) — ${row.dir} direct + ${row.indir} indirect`;
+          });
         });
 
         document.getElementById('volumeBars').innerHTML = volRows.map(r => {
@@ -2324,33 +2917,50 @@
           return `
             <div class="vol-row">
               <div class="vol-row-top">
-                <span><strong>${r.muscle}</strong> <span class="muted">(${r.dir} direct + ${r.indir} indirect)</span></span>
-                <span class="mono">${r.total}/${r.target} · ${r.targetPct}% <span class="muted">(${st})</span></span>
+                <span><strong>${escapeHtml(r.label)}</strong> <span class="muted">(${r.dir} direct + ${r.indir} indirect)</span></span>
+                <span class="mono">${r.total}/${r.target} sets · ${r.targetPct}% <span class="muted">(${st})</span></span>
               </div>
               <div class="bar-track"><div class="bar-fill ${r.targetPct >= 85 ? 'strong' : ''}" style="width:${Math.min(100, r.targetPct)}%"></div></div>
             </div>
           `;
         }).join('');
 
-        document.getElementById('rankMeta').textContent = `${trackedRows.length} active exercises`;
+        document.getElementById('rankMeta').textContent = `${trackedRows.length} active exercise${trackedRows.length === 1 ? '' : 's'}`;
         document.getElementById('progressionTableBody').innerHTML = trackedRows.length
           ? trackedRows.map(item => {
               const cls = item.rx.type === 'warn' ? 'warn' : (item.rx.type === 'increase' ? '' : 'neutral');
               const dTxt = item.sessions > 1 ? `${item.delta >= 0 ? '+' : ''}${item.delta} lb` : 'Baseline';
               return `
                 <tr>
-                  <td><strong>${escapeHtml(item.variant.name)}</strong></td>
-                  <td>${escapeHtml(item.variant.muscle)}</td>
+                  <td><button type="button" class="exercise-link" data-select-exercise="${item.variant.id}">${escapeHtml(item.variant.name)}</button></td>
+                  <td>${escapeHtml(getMuscleLabel(item.variant.muscle))}</td>
                   <td class="mono">${item.sessions}</td>
                   <td class="mono">${escapeHtml(item.latest.best.shortLabel)}</td>
-                  <td class="mono">${item.latest.e1rm} lb</td>
+                  <td class="mono">${item.latest.e1rm} lb${item.isLatestPr ? '<span class="pr-chip">PR</span>' : ''}</td>
+                  <td class="mono">${item.bestSession.e1rm} lb <span class="muted">(${item.bestSession.date.slice(5)})</span></td>
                   <td class="mono">${dTxt}</td>
                   <td><span class="status-badge ${cls}">${escapeHtml(item.rx.badge)}</span></td>
                 </tr>
               `;
             }).join('')
-          : '<tr><td colspan="7" class="muted">Complete and check off working sets to populate exercise progression indicators.</td></tr>';
+          : '<tr><td colspan="8" class="muted">Complete and check off working sets to populate exercise progression indicators and personal records.</td></tr>';
 
+        document.getElementById('rankProfileMeta').textContent = `BW ${formatWeight(state.profile.bodyweightLb)} lb · Age ${state.profile.age}`;
+        document.getElementById('rankTableBody').innerHTML = [...volRows]
+          .sort((a, b) => (a.peakE1 === 0 && b.peakE1 > 0) ? 1 : (b.peakE1 === 0 && a.peakE1 > 0) ? -1 : a.ratio - b.ratio)
+          .map(r => `
+            <tr>
+              <td><strong>${escapeHtml(r.label)}</strong></td>
+              <td class="mono">${r.dir}</td>
+              <td class="mono">${r.indir}</td>
+              <td class="mono">${r.targetPct}%</td>
+              <td class="mono">${r.peakE1 > 0 ? `${r.peakE1} lb` : '—'}</td>
+              <td class="mono">${r.peakE1 > 0 ? `${r.ratio}×` : '—'}</td>
+              <td><span class="rank-badge">${escapeHtml(r.rank)}</span>${r.needsFocus ? '<span class="focus-badge">Focus</span>' : ''}</td>
+            </tr>
+          `).join('');
+
+        renderWeeklyTrends();
         renderStrengthAnalytics();
       }
 
@@ -2432,24 +3042,132 @@
         document.getElementById('cardioMin').value = c.durationMin ?? '';
         document.getElementById('cardioDist').value = c.distance ?? '';
         document.getElementById('cardioNotes').value = c.notes ?? '';
+        const cardioSessions = Array.isArray(c.sessions) ? c.sessions : [];
+        const second = cardioSessions[1] || {};
+        document.getElementById('cardio2Type').value = second.type ?? 'null';
+        document.getElementById('cardio2Min').value = second.durationMin ?? '';
+        document.getElementById('cardio2Dist').value = second.distance ?? '';
+        document.getElementById('cardio2Notes').value = second.notes ?? '';
         const s = existing?.sauna || {};
         document.getElementById('saunaState').value = (s.completed === undefined || s.completed === null) ? 'null' : String(s.completed);
         document.getElementById('saunaMin').value = s.durationMin ?? '';
+        document.getElementById('saunaNotes').value = s.notes ?? '';
 
         renderDayStrip();
         renderGapBanner();
         renderWorkout();
         renderVolumeAndAnalytics();
         renderHistory();
+        renderDashboard();
       }
 
+      const VIEW_ORDER = ['home', 'workout', 'cardio', 'recovery', 'analytics', 'nutrition'];
+
       function switchToView(viewKey) {
+        const normalized = (viewKey === 'reports' || viewKey === 'volume' || viewKey === 'history') ? 'analytics' : viewKey;
+        if (!VIEW_ORDER.includes(normalized)) return;
         flushFocusedInput();
-        document.querySelectorAll('#navPills .nav-tab').forEach(p => p.classList.toggle('active', p.dataset.view === viewKey));
-        ['workout', 'volume', 'history', 'recovery'].forEach(k => document.getElementById(`view-${k}`).classList.toggle('hidden', k !== viewKey));
-        if (viewKey === 'volume') renderVolumeAndAnalytics();
-        if (viewKey === 'history') renderHistory();
+        currentView = normalized;
+
+        document.querySelectorAll('#navPills .nav-tab').forEach(p => {
+          p.classList.toggle('active', p.dataset.view === normalized);
+        });
+        VIEW_ORDER.forEach(k => {
+          const el = document.getElementById(`view-${k}`);
+          if (el) el.classList.toggle('hidden', k !== normalized);
+        });
+
+        if (normalized === 'home') renderDashboard();
+        if (normalized === 'analytics') {
+          renderVolumeAndAnalytics();
+          renderHistory();
+        }
+
+        const strip = document.querySelector('.top-header .day-strip');
+        if (strip) strip.style.display = normalized === 'workout' ? '' : 'none';
+        renderGapBanner();
       }
+
+      function isActiveLog(log) {
+        const lift = (log.workout?.slots || []).some(x => getCompletedSets(x.sets).length > 0);
+        const cardio = log.cardio && (Array.isArray(log.cardio.sessions)
+          ? log.cardio.sessions.some(x => x?.type && x.type !== 'None')
+          : !!(log.cardio.type && log.cardio.type !== 'None'));
+        return !!(lift || cardio || log.sauna?.completed === true);
+      }
+
+      function getActivityStreaks() {
+        const dates = [...new Set(state.logs.filter(isActiveLog).map(x => x.date))].sort();
+        if (!dates.length) return { current: 0, best: 0 };
+        let best = 1, run = 1;
+        for (let i = 1; i < dates.length; i++) {
+          run = diffLocalDays(dates[i], dates[i - 1]) === 1 ? run + 1 : 1;
+          best = Math.max(best, run);
+        }
+        let cursor = dates[dates.length - 1], current = 0;
+        if (diffLocalDays(toLocalDateStr(), cursor) > 1) return { current: 0, best };
+        while (dates.includes(cursor)) {
+          current++;
+          cursor = shiftLocalDate(cursor, -1);
+        }
+        return { current, best };
+      }
+
+      function renderDashboard() {
+        const today = toLocalDateStr();
+        const start = getWeekStartDate(today);
+        const end = shiftLocalDate(start, 6);
+        const week = state.logs.filter(l => l.date >= start && l.date <= end);
+        const active = week.filter(isActiveLog).length;
+        const lifts = week.filter(l => (l.workout?.slots || []).some(x => getCompletedSets(x.sets).length > 0)).length;
+        const cardio = week.reduce((n, l) => n + (Array.isArray(l.cardio?.sessions)
+          ? l.cardio.sessions.filter(x => x?.type && x.type !== 'None').length
+          : (l.cardio?.type && l.cardio.type !== 'None' ? 1 : 0)), 0);
+        const saunas = week.filter(l => l.sauna?.completed === true);
+        const mins = saunas.reduce((n, l) => n + (Number(l.sauna?.durationMin) || 0), 0);
+        const streak = getActivityStreaks();
+        const latest = [...state.logs].filter(l => Number.isFinite(Number(l.bodyweightLb))).sort((a, b) => b.date.localeCompare(a.date))[0];
+        const plan = scheduleForDate(today);
+        const vals = {
+          dashboardDateLabel: parseLocalDate(today).toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' }),
+          streakCurrent: streak.current,
+          streakBest: `Best: ${streak.best} day${streak.best === 1 ? '' : 's'}`,
+          dashActiveDays: `${active} / 7`,
+          dashLiftDays: lifts,
+          dashCardioDays: cardio,
+          dashSaunaMinutes: `${mins} min`,
+          dashSaunaSessions: `${saunas.length} session${saunas.length === 1 ? '' : 's'}`,
+          dashBodyweight: latest ? `${formatWeight(Number(latest.bodyweightLb))} lb` : '—',
+          dashTodayPlan: plan.routine,
+          dashTodayDetail: plan.cardio
+        };
+        Object.entries(vals).forEach(([id, x]) => {
+          const el = document.getElementById(id);
+          if (el) el.textContent = x;
+        });
+      }
+
+      document.querySelectorAll('[data-go-view]').forEach(b => b.addEventListener('click', () => switchToView(b.dataset.goView)));
+
+      let swipeStart = null;
+      const swipeArea = document.querySelector('main');
+      swipeArea.addEventListener('touchstart', e => {
+        const t = e.touches[0];
+        swipeStart = { x: t.clientX, y: t.clientY, target: e.target };
+      }, { passive: true });
+      swipeArea.addEventListener('touchend', e => {
+        if (!swipeStart || !e.changedTouches.length) return;
+        const a = swipeStart;
+        swipeStart = null;
+        if (a.target.closest('input,textarea,select,button,a,[contenteditable="true"],.table-scroll,.day-strip,.e1rm-chart-wrap,.weekly-trend-wrap')) return;
+        const t = e.changedTouches[0];
+        const dx = t.clientX - a.x, dy = t.clientY - a.y;
+        if (Math.abs(dx) < 65 || Math.abs(dx) < Math.abs(dy) * 1.35) return;
+        const idx = VIEW_ORDER.indexOf(currentView);
+        if (idx < 0) return;
+        const next = Math.max(0, Math.min(VIEW_ORDER.length - 1, idx + (dx < 0 ? 1 : -1)));
+        if (next !== idx) switchToView(VIEW_ORDER[next]);
+      }, { passive: true });
 
       document.getElementById('navPills').addEventListener('click', (e) => {
         const btn = e.target.closest('[data-view]');
@@ -2461,12 +3179,14 @@
         flushFocusedInput();
         currentDate = btn.dataset.date;
         openGifSlots.clear();
+        selectedTrendWeekStart = null;
         initForDate();
       });
       document.getElementById('sessionDate').addEventListener('change', (e) => {
         if (!isValidDateStr(e.target.value)) { e.target.value = currentDate; return; }
         currentDate = e.target.value;
         openGifSlots.clear();
+        selectedTrendWeekStart = null;
         initForDate();
       });
 
@@ -2581,9 +3301,9 @@
         }
       });
 
-      ['cardioType', 'cardioMin', 'cardioDist', 'cardioNotes', 'saunaState', 'saunaMin'].forEach(id => {
+      ['cardioType', 'cardioMin', 'cardioDist', 'cardioNotes', 'cardio2Type', 'cardio2Min', 'cardio2Dist', 'cardio2Notes', 'saunaState', 'saunaMin', 'saunaNotes'].forEach(id => {
         document.getElementById(id).addEventListener('change', (e) => {
-          if (id === 'cardioMin' && e.target.value !== '' && sanitizeNum(e.target.value, { min: 0, max: 600, integer: true }) === null) {
+          if ((id === 'cardioMin' || id === 'cardio2Min') && e.target.value !== '' && sanitizeNum(e.target.value, { min: 0, max: 600, integer: true }) === null) {
             showToast('Cardio minutes must be 0–600', true); e.target.value = ''; return;
           }
           if (id === 'saunaMin' && e.target.value !== '' && sanitizeNum(e.target.value, { min: 0, max: 120, integer: true }) === null) {
@@ -2597,12 +3317,26 @@
         const pt = e.target.closest('[data-chart-date]');
         if (pt) { selectedChartSessionDate = pt.dataset.chartDate; renderStrengthAnalytics(); }
       });
+      document.getElementById('weeklyTrendChartWrap').addEventListener('click', (e) => {
+        const bar = e.target.closest('[data-trend-week]');
+        if (bar) { selectedTrendWeekStart = bar.dataset.trendWeek; renderWeeklyTrends(); }
+      });
+      document.getElementById('progressionTableBody').addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-select-exercise]');
+        if (!btn) return;
+        const filter = document.getElementById('progressVariantFilter');
+        filter.value = btn.dataset.selectExercise;
+        selectedChartSessionDate = null;
+        renderStrengthAnalytics();
+        document.getElementById('strengthProgressionCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
       document.getElementById('historyTableBody').addEventListener('click', (e) => {
         const btn = e.target.closest('[data-jump-date]');
         if (!btn || !isValidDateStr(btn.dataset.jumpDate)) return;
         flushFocusedInput();
         currentDate = btn.dataset.jumpDate;
         openGifSlots.clear();
+        selectedTrendWeekStart = null;
         initForDate();
         switchToView('workout');
       });
@@ -2610,9 +3344,14 @@
       document.getElementById('variantFilter').addEventListener('change', renderHistory);
       document.getElementById('toggleDataDrawerBtn').addEventListener('click', () => document.getElementById('dataDrawer').classList.toggle('hidden'));
       document.getElementById('saveSessionBtn').addEventListener('click', () => { flushFocusedInput(); syncDraftToLogs(true, 'Session saved'); });
-      document.getElementById('saveRecoveryBtn').addEventListener('click', () => {
+      document.getElementById('saveCardioBtn').addEventListener('click', () => {
         flushFocusedInput();
         if (document.getElementById('cardioMin').value !== '' && sanitizeNum(document.getElementById('cardioMin').value, { min: 0, max: 600, integer: true }) === null) { showToast('Cardio minutes must be 0–600', true); return; }
+        if (document.getElementById('cardio2Min').value !== '' && sanitizeNum(document.getElementById('cardio2Min').value, { min: 0, max: 600, integer: true }) === null) { showToast('Second session minutes must be 0–600', true); return; }
+        syncDraftToLogs(true, 'Cardio saved');
+      });
+      document.getElementById('saveRecoveryBtn').addEventListener('click', () => {
+        flushFocusedInput();
         if (document.getElementById('saunaMin').value !== '' && sanitizeNum(document.getElementById('saunaMin').value, { min: 0, max: 120, integer: true }) === null) { showToast('Sauna minutes must be 0–120', true); return; }
         syncDraftToLogs(true, 'Recovery saved');
       });
@@ -2633,10 +3372,11 @@
             state.profile.defaultRestSec = v;
             document.getElementById('timerCustomSec').value = v;
           }
-          if (persistState('Profile')) { renderWorkout(); renderVolumeAndAnalytics(); renderHistory(); }
+          if (persistState('Profile')) { renderWorkout(); renderVolumeAndAnalytics(); renderHistory(); renderDashboard(); }
         });
       });
 
+      /* ===================== REST TIMER ===================== */
       let timerEndAt = null, timerRemainingMs = 90000, timerInterval = null, timerRunning = false;
       const dock = document.getElementById('timerDock');
       const fmtSeconds = (sec) => { const c = Math.max(0, Math.ceil(sec)); return `${String(Math.floor(c / 60)).padStart(2, '0')}:${String(c % 60).padStart(2, '0')}`; };
@@ -2707,6 +3447,7 @@
       document.addEventListener('visibilitychange', () => { if (!document.hidden) syncTimerFromClock(); });
       window.addEventListener('focus', syncTimerFromClock);
 
+      /* ===================== IMPORT / EXPORT & REPORTS ===================== */
       function downloadFile(name, content, type) {
         const blob = new Blob([content], { type }), url = URL.createObjectURL(blob), a = document.createElement('a');
         a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
@@ -2733,6 +3474,114 @@
         });
         downloadFile(`fitness_tracker_${currentDate}.csv`, lines.join('\r\n'), 'text/csv;charset=utf-8;');
         showToast('CSV exported');
+      });
+
+      let latestReport = null;
+      function reportPeriodBounds(period, anchorDate) {
+        const anchor = parseLocalDate(anchorDate);
+        if (period === 'month') {
+          const start = new Date(anchor.getFullYear(), anchor.getMonth(), 1);
+          const end = new Date(anchor.getFullYear(), anchor.getMonth() + 1, 0);
+          const prevStart = new Date(anchor.getFullYear(), anchor.getMonth() - 1, 1);
+          const prevEnd = new Date(anchor.getFullYear(), anchor.getMonth(), 0);
+          return { start: toLocalDateStr(start), end: toLocalDateStr(end), prevStart: toLocalDateStr(prevStart), prevEnd: toLocalDateStr(prevEnd), label: start.toLocaleDateString(undefined, { month: 'long', year: 'numeric' }) };
+        }
+        const startStr = getWeekStartDate(anchorDate);
+        const endStr = shiftLocalDate(startStr, 6);
+        return { start: startStr, end: endStr, prevStart: shiftLocalDate(startStr, -7), prevEnd: shiftLocalDate(startStr, -1), label: `${startStr} to ${endStr}` };
+      }
+      function summarizeReportLogs(logs, start, end) {
+        const rows = logs.filter(l => l.date >= start && l.date <= end).sort((a, b) => a.date.localeCompare(b.date));
+        let liftingDays = 0, completedSets = 0, cardioMinutes = 0, runMinutes = 0, swimMinutes = 0, runSessions = 0, swimSessions = 0, saunaSessions = 0, saunaMinutes = 0;
+        const exerciseMap = new Map();
+        const cardioEntries = [], saunaEntries = [], bodyweights = [];
+        rows.forEach(l => {
+          const doneToday = (l.workout?.slots || []).some(sl => getCompletedSets(sl.sets).length);
+          if (doneToday) liftingDays++;
+          (l.workout?.slots || []).forEach(sl => {
+            const meta = getVariantMeta(sl.slot, sl.variantId);
+            (sl.sets || []).filter(st => st.done).forEach(st => {
+              completedSets++;
+              const bw = l.bodyweightLb ?? state.profile.bodyweightLb;
+              const load = getEffectiveSetLoad(sl.variantId, st, bw);
+              const e1 = load.valid && st.reps > 0 ? calcE1RM(load.load, st.reps) : null;
+              const key = sl.variantId || sl.slot;
+              if (!exerciseMap.has(key)) exerciseMap.set(key, { exercise: meta?.name || key, sets: 0, bestEstimated1RM: null, bestDate: null });
+              const item = exerciseMap.get(key); item.sets++;
+              if (e1 !== null && (item.bestEstimated1RM === null || e1 > item.bestEstimated1RM)) { item.bestEstimated1RM = Math.round(e1 * 10) / 10; item.bestDate = l.date; }
+            });
+          });
+          const c = l.cardio || {};
+          const sessions = Array.isArray(c.sessions) && c.sessions.length ? c.sessions : (c.type && c.type !== 'None' ? [c] : []);
+          sessions.forEach(cs => {
+            if (!cs.type || cs.type === 'None') return;
+            const mins = Number(cs.durationMin) || 0; cardioMinutes += mins;
+            if (/run/i.test(cs.type)) { runSessions++; runMinutes += mins; }
+            if (/swim/i.test(cs.type)) { swimSessions++; swimMinutes += mins; }
+            cardioEntries.push({ date: l.date, type: cs.type, durationMin: mins, distanceOrPace: cs.distance || '', notes: cs.notes || '' });
+          });
+          if (l.sauna?.completed === true) { saunaSessions++; saunaMinutes += Number(l.sauna.durationMin) || 0; saunaEntries.push({ date: l.date, durationMin: Number(l.sauna.durationMin) || 0, notes: l.sauna.notes || '' }); }
+          const bw = Number(l.bodyweightLb); if (Number.isFinite(bw) && bw >= 60 && bw <= 500) bodyweights.push({ date: l.date, weightLb: bw });
+        });
+        const activeDays = new Set(rows.filter(isActiveLog).map(l => l.date)).size;
+        return { start, end, loggedDays: rows.length, activeDays, liftingDays, completedSets, cardioMinutes, runSessions, runMinutes, swimSessions, swimMinutes, saunaSessions, saunaMinutes, exercisePerformance: [...exerciseMap.values()].sort((a, b) => a.exercise.localeCompare(b.exercise)), cardioEntries, saunaEntries, bodyweights };
+      }
+      function buildShareReport(period) {
+        const b = reportPeriodBounds(period, currentDate);
+        const cur = summarizeReportLogs(state.logs, b.start, b.end);
+        const prev = summarizeReportLogs(state.logs, b.prevStart, b.prevEnd);
+        const firstBw = cur.bodyweights[0], lastBw = cur.bodyweights[cur.bodyweights.length - 1];
+        const bwChange = firstBw && lastBw ? Math.round((lastBw.weightLb - firstBw.weightLb) * 10) / 10 : null;
+        const delta = (a, z) => a - z;
+        const report = {
+          schema: 'fitness_tracker_report.v1', generatedAt: new Date().toISOString(), period, periodLabel: b.label,
+          dateRange: { start: b.start, end: b.end }, previousDateRange: { start: b.prevStart, end: b.prevEnd },
+          profile: { age: state.profile.age, currentBodyweightLb: state.profile.bodyweightLb },
+          summary: cur,
+          comparison: {
+            previous: prev,
+            changes: {
+              activeDays: delta(cur.activeDays, prev.activeDays),
+              liftingDays: delta(cur.liftingDays, prev.liftingDays),
+              completedSets: delta(cur.completedSets, prev.completedSets),
+              cardioMinutes: delta(cur.cardioMinutes, prev.cardioMinutes),
+              runMinutes: delta(cur.runMinutes, prev.runMinutes),
+              swimMinutes: delta(cur.swimMinutes, prev.swimMinutes),
+              saunaMinutes: delta(cur.saunaMinutes, prev.saunaMinutes)
+            }
+          },
+          bodyweightChangeLb: bwChange
+        };
+        const lines = [
+          `# Fitness ${period === 'week' ? 'Weekly' : 'Monthly'} Report`, `**Period:** ${b.label} (${b.start} to ${b.end})`, `**Generated:** ${report.generatedAt}`, '',
+          '## Overview', `- Active days: ${cur.activeDays}`, `- Lifting days: ${cur.liftingDays}`, `- Completed lifting sets: ${cur.completedSets}`, `- Cardio: ${cur.cardioMinutes} min total`, `- Running: ${cur.runSessions} sessions / ${cur.runMinutes} min`, `- Swimming: ${cur.swimSessions} sessions / ${cur.swimMinutes} min`, `- Sauna: ${cur.saunaSessions} sessions / ${cur.saunaMinutes} min`,
+          `- Bodyweight: ${firstBw ? `${firstBw.weightLb} lb (${firstBw.date})` : 'no weigh-in'} → ${lastBw ? `${lastBw.weightLb} lb (${lastBw.date})` : 'no weigh-in'}`,
+          `- Bodyweight change within period: ${bwChange === null ? 'not enough data' : `${bwChange > 0 ? '+' : ''}${bwChange} lb`}`, '',
+          '## Change vs Previous Period', `- Active days: ${cur.activeDays - prev.activeDays >= 0 ? '+' : ''}${cur.activeDays - prev.activeDays}`, `- Completed sets: ${cur.completedSets - prev.completedSets >= 0 ? '+' : ''}${cur.completedSets - prev.completedSets}`, `- Cardio minutes: ${cur.cardioMinutes - prev.cardioMinutes >= 0 ? '+' : ''}${cur.cardioMinutes - prev.cardioMinutes}`, `- Running minutes: ${cur.runMinutes - prev.runMinutes >= 0 ? '+' : ''}${cur.runMinutes - prev.runMinutes}`, `- Swimming minutes: ${cur.swimMinutes - prev.swimMinutes >= 0 ? '+' : ''}${cur.swimMinutes - prev.swimMinutes}`, `- Sauna minutes: ${cur.saunaMinutes - prev.saunaMinutes >= 0 ? '+' : ''}${cur.saunaMinutes - prev.saunaMinutes}`, '',
+          '## Exercise Performance (best estimated 1RM in period)',
+          ...(cur.exercisePerformance.length ? cur.exercisePerformance.map(x => `- ${x.exercise}: ${x.bestEstimated1RM === null ? 'no calculable e1RM' : `${x.bestEstimated1RM} lb`} ${x.bestDate ? `(${x.bestDate})` : ''}; ${x.sets} completed sets`) : ['- No completed lifting sets recorded.']), '',
+          '## Cardio Sessions', ...(cur.cardioEntries.length ? cur.cardioEntries.map(x => `- ${x.date}: ${x.type}, ${x.durationMin} min${x.distanceOrPace ? `, distance/pace: ${x.distanceOrPace}` : ''}${x.notes ? `; notes: ${x.notes}` : ''}`) : ['- No cardio sessions recorded.']), '',
+          '## Sauna Sessions', ...(cur.saunaEntries.length ? cur.saunaEntries.map(x => `- ${x.date}: ${x.durationMin} min${x.notes ? `; notes: ${x.notes}` : ''}`) : ['- No completed sauna sessions recorded.']), '',
+          '## Data Notes', '- Unlogged sessions are not counted as missed sessions.', '- Cardio distance/pace is reported as entered; the current tracker stores this as free text.', '- Estimated 1RM uses the tracker’s Epley calculation and should be interpreted as an estimate.', '- This report reflects only data saved in the exported tracker; missing entries can affect totals.'
+        ];
+        return { data: report, markdown: lines.join('\n') };
+      }
+      document.getElementById('generateReportBtn').addEventListener('click', () => {
+        const period = document.getElementById('reportPeriod').value;
+        latestReport = buildShareReport(period);
+        document.getElementById('reportPreview').textContent = latestReport.markdown;
+        document.getElementById('downloadReportBtn').disabled = false;
+        document.getElementById('downloadReportJsonBtn').disabled = false;
+      });
+      document.getElementById('downloadReportBtn').addEventListener('click', () => {
+        if (!latestReport) return;
+        const period = latestReport.data.period;
+        downloadFile(`fitness_${period}_report_${latestReport.data.dateRange.start}.md`, latestReport.markdown, 'text/markdown;charset=utf-8');
+      });
+      document.getElementById('downloadReportJsonBtn').addEventListener('click', () => {
+        if (!latestReport) return;
+        const period = latestReport.data.period;
+        downloadFile(`fitness_${period}_report_${latestReport.data.dateRange.start}.json`, JSON.stringify(latestReport.data, null, 2), 'application/json');
       });
 
       function validateAndNormalizeImport(parsed) {
@@ -2770,13 +3619,15 @@
                 type: typeof rawLog.cardio.type === 'string' ? rawLog.cardio.type : null,
                 durationMin: sanitizeNum(rawLog.cardio.durationMin, { min: 0, max: 600, integer: true }),
                 distance: typeof rawLog.cardio.distance === 'string' ? rawLog.cardio.distance : '',
-                notes: typeof rawLog.cardio.notes === 'string' ? rawLog.cardio.notes : ''
+                notes: typeof rawLog.cardio.notes === 'string' ? rawLog.cardio.notes : '',
+                sessions: Array.isArray(rawLog.cardio.sessions) ? rawLog.cardio.sessions.slice(0, 2).map(cs => ({ type: typeof cs?.type === 'string' ? cs.type : null, durationMin: sanitizeNum(cs?.durationMin, { min: 0, max: 600, integer: true }), distance: typeof cs?.distance === 'string' ? cs.distance : '', notes: typeof cs?.notes === 'string' ? cs.notes : '' })) : undefined
               };
             }
             if (rawLog.sauna && typeof rawLog.sauna === 'object') {
               normLog.sauna = {
                 completed: typeof rawLog.sauna.completed === 'boolean' ? rawLog.sauna.completed : null,
-                durationMin: sanitizeNum(rawLog.sauna.durationMin, { min: 0, max: 120, integer: true })
+                durationMin: sanitizeNum(rawLog.sauna.durationMin, { min: 0, max: 120, integer: true }),
+                notes: typeof rawLog.sauna.notes === 'string' ? rawLog.sauna.notes : ''
               };
             }
             cleanLogs.push(normLog);
@@ -2821,6 +3672,7 @@
       });
 
       initForDate();
+      switchToView('home');
     })();
   </script>
 </body>
