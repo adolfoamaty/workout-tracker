@@ -677,7 +677,8 @@
     @media (max-width: 520px) { .gif-drawer { grid-template-columns: minmax(0, 1fr); } }
     .gif-box {
       width: 100%;
-      height: 96px;
+      min-height: 120px;
+      height: auto;
       border-radius: 8px;
       background: var(--surface-2);
       display: flex;
@@ -687,9 +688,17 @@
       font-size: 11.5px;
       color: var(--muted);
       text-align: center;
-      padding: 6px;
+      padding: 8px;
     }
-    .gif-box img { width: 100%; height: 100%; object-fit: cover; }
+    /* Show the complete exercise GIF without cropping or distorting it. */
+    .gif-box img {
+      display: block;
+      max-width: 100%;
+      max-height: min(62vw, 320px);
+      width: auto;
+      height: auto;
+      object-fit: contain;
+    }
     .gif-credit { min-width: 0; font-size: 12px; line-height: 1.4; }
     .gif-credit a { color: var(--primary); font-weight: 700; text-underline-offset: 2px; }
 
@@ -1342,7 +1351,7 @@
         standing_calf_raise: 'https://d3d2ynhodh9o1z.cloudfront.net/exercises/lever-standing-calf-raise.gif',
         seated_calf_raise: 'https://d3d2ynhodh9o1z.cloudfront.net/exercises/lever-seated-calf-raise.gif',
         hanging_knee_raise: 'https://d3d2ynhodh9o1z.cloudfront.net/exercises/assisted-hanging-knee-raise.gif',
-        cable_crunch: 'https://d3d2ynhodh9o1z.cloudfront.net/exercises/cable-kneeling-crunch.gif'
+        lever_seated_crunch: 'https://d3d2ynhodh9o1z.cloudfront.net/exercises/lever-seated-crunch.gif'
       };
       const FITFOCUS_GIF_PAGES = {
         machine_chest_press: { page: 'https://www.fitfocusai.com/exercise/machine-inner-chest-press', title: 'Machine Inner Chest Press' },
@@ -1373,7 +1382,7 @@
         standing_calf_raise: { page: 'https://www.fitfocusai.com/exercise/standing-calf-raise', title: 'Standing Calf Raise' },
         seated_calf_raise: { page: 'https://www.fitfocusai.com/exercise/seated-calf-raise', title: 'Seated Calf Raise' },
         hanging_knee_raise: { page: 'https://www.fitfocusai.com/exercise/assisted-hanging-knee-raise', title: 'Assisted Hanging Knee Raise' },
-        cable_crunch: { page: 'https://www.fitfocusai.com/exercise/cable-crunch', title: 'Cable Crunch' }
+        lever_seated_crunch: { page: 'https://www.fitfocusai.com/exercise/lever-seated-crunch', title: 'Lever Seated Crunch' }
       };
 
       const WEEKLY_SCHEDULE = [
@@ -1491,7 +1500,7 @@
           label: 'Core', muscle: 'Core', weights: { Core: 1.0 },
           variants: [
             { id: 'hanging_knee_raise', name: 'Hanging Knee Raise', slug: 'hanging-knee-raise', step: 5, repMin: 12, repMax: 20, assisted: true },
-            { id: 'cable_crunch', name: 'Cable Crunch', slug: 'cable-crunch', step: 5, repMin: 10, repMax: 15 }
+            { id: 'lever_seated_crunch', name: 'Lever Seated Crunch', slug: 'lever-seated-crunch', step: 5, repMin: 10, repMax: 15 }
           ]
         }
       };
@@ -1532,7 +1541,7 @@
           { slot: 'ham_curl', variantId: 'seated_leg_curl', sets: 3 },
           { slot: 'leg_ext', variantId: 'leg_extension', sets: 2 },
           { slot: 'calves', variantId: 'seated_calf_raise', sets: 3 },
-          { slot: 'core', variantId: 'cable_crunch', sets: 3 }
+          { slot: 'core', variantId: 'lever_seated_crunch', sets: 3 }
         ],
         'Swim / Recovery': [],
         'Swim + Run': [],
@@ -1597,6 +1606,10 @@
       }
 
       function getVariantMeta(slotKey, variantId) {
+        // Legacy label for historical Cable Crunch logs after the Lower B substitution.
+        if (variantId === 'cable_crunch') {
+          return { id: 'cable_crunch', name: 'Cable Crunch', slug: 'cable-crunch', step: 5, repMin: 10, repMax: 15, slotKey: 'core', muscle: 'Core' };
+        }
         if (slotKey && SWAP_CATALOG[slotKey]) {
           const found = SWAP_CATALOG[slotKey].variants.find(v => v.id === variantId) || SWAP_CATALOG[slotKey].variants[0];
           return { ...found, slotKey, muscle: SWAP_CATALOG[slotKey].muscle };
